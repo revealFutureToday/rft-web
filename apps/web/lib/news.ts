@@ -92,6 +92,7 @@ function decodeEntities(s: string): string {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
+    .replace(/&nbsp;/g, " ")
     .replace(/&#0?39;|&apos;/g, "'")
     .replace(/&#x27;/g, "'")
     .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
@@ -103,17 +104,39 @@ function decodeEntities(s: string): string {
 const SNIPPET_MAX = 160;
 
 /**
+ * Paper-feed boilerplate stripper (readability pass): arXiv RSS summaries
+ * arrive as "arXiv:<id> Announce Type: new Abstract: <text>", and paper
+ * summaries can lead with "TL;DR:" or stray entity leftovers. Strip those
+ * prefixes at ingest — after entity decoding, before truncation — so the
+ * teaser starts at the actual finding. Two passes cover chained prefixes.
+ */
+export function sanitizePaperSnippet(text: string): string {
+  let out = text;
+  for (let pass = 0; pass < 2; pass++) {
+    out = out
+      .replace(/^(&[a-zA-Z#0-9]+;\s*)+/, "")
+      .replace(/^arXiv:\S+\s*/i, "")
+      .replace(/^Announce Type:\s*\w+\s*/i, "")
+      .replace(/^Abstract:\s*/i, "")
+      .replace(/^TL;DR:\s*/i, "")
+      .trim();
+  }
+  return out;
+}
+
+/**
  * Plain-text teaser from a source-provided description/summary: all HTML
  * stripped (including entity-escaped markup), whitespace collapsed, cut at
  * ~160 chars on a word boundary with an ellipsis. Never invents text —
  * returns "" when the source provides nothing usable.
  */
-export function makeSnippet(raw: string | null | undefined): string {
+export function makeSnippet(raw: string | null | undefined, opts?: { paper?: boolean }): string {
   if (!raw) return "";
-  const text = decodeEntities(raw)
+  let text = decodeEntities(raw)
     .replace(/<[^>]+>/g, "")
     .replace(/\s+/g, " ")
     .trim();
+  if (opts?.paper) text = sanitizePaperSnippet(text);
   if (text.length <= SNIPPET_MAX) return text;
   const cut = text.slice(0, SNIPPET_MAX);
   const lastSpace = cut.lastIndexOf(" ");
@@ -154,7 +177,14 @@ export function parseFeed(xml: string, source: string, category: NewsCategory, l
     if (!title || !url || !Number.isFinite(publishedAt)) continue;
     const snippetRaw =
       tagText(block, "description") || tagText(block, "summary") || tagText(block, "content") || null;
-    items.push({ title, url, source, category, publishedAt, snippet: makeSnippet(snippetRaw) });
+    items.push({
+      title,
+      url,
+      source,
+      category,
+      publishedAt,
+      snippet: makeSnippet(snippetRaw, { paper: category === "Papers" }),
+    });
   }
   return items;
 }
@@ -196,7 +226,7 @@ async function fromHfDailyPapers(): Promise<NewsItem[]> {
       source: "HF Daily Papers",
       category: "Papers",
       publishedAt,
-      snippet: makeSnippet(row.paper?.summary),
+      snippet: makeSnippet(row.paper?.summary, { paper: true }),
     });
   }
   return items;

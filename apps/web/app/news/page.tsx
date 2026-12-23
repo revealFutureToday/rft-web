@@ -25,7 +25,7 @@ export default async function NewsPage() {
           Mistral), the day&rsquo;s research papers (arXiv, HF Daily Papers), and Hacker News. Headline, source
           and time only; every row links out to the original.
         </p>
-        <NewsFeed items={items} limit={40} />
+        <NewsFeed items={items} limit={40} timeBands />
         <p className="guide-note news-footnote">
           Aggregated server-side every ~15 minutes from public RSS feeds, the Hacker News Algolia API, the arXiv
           RSS feeds and the Hugging Face Daily Papers API. No commercial news APIs, no API keys, no full article

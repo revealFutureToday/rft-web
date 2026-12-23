@@ -21,15 +21,6 @@ function compactTime(publishedAt: number, nowMs: number): string {
   return new Date(publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-/** Strip the arXiv feed preamble ("arXiv:<id> Announce Type: new Abstract:") from snippets. */
-function cleanSnippet(raw: string): string {
-  return raw
-    .replace(/^arXiv:\S+\s*/i, "")
-    .replace(/^Announce Type:\s*\w+\s*/i, "")
-    .replace(/^Abstract:\s*/i, "")
-    .trim();
-}
-
 function linkDomain(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -38,35 +29,68 @@ function linkDomain(url: string): string {
   }
 }
 
+/**
+ * Readability pass row: three zones on desktop — left index (category dot +
+ * label, source · time), centre reading column (headline + description),
+ * right zone (external-link arrow; cross-link pills are positioned into it
+ * from the sibling .news-pills block). On mobile the zones collapse to a
+ * compact meta line (rendered separately, .news-mmeta) above the headline.
+ * Paper-source rows carry a subtle PAPER tag so readers shift mode.
+ * Snippets arrive pre-sanitized from the ingest layer (lib/news.ts).
+ */
 function NewsRow({ item, now }: { item: NewsItem; now: number }) {
-  const snippet = item.snippet ? cleanSnippet(item.snippet) : "";
+  const snippet = item.snippet ?? "";
   const hasDesc = snippet.length > 0;
   const domain = hasDesc ? "" : linkDomain(item.url);
+  const isPaper = item.category === "Papers";
+  const cat = item.category.toLowerCase();
   const when = new Date(item.publishedAt);
+  const age = compactTime(item.publishedAt, now);
   return (
     <a
-      className={`news-row${hasDesc ? "" : " news-row-nodesc"}`}
+      className={`news-row${isPaper ? " news-row-paper" : ""}`}
       href={item.url}
       target="_blank"
       rel="noopener"
     >
-      <span className="news-meta">
-        <span className={`news-cat news-cat-${item.category.toLowerCase()}`}>{item.category}</span>
-        <span className="news-source-name">
-          {item.source}
-          {domain ? <span className="news-domain"> · {domain}</span> : null}
+      <span className="news-mmeta" aria-hidden="true">
+        <span className="news-mmeta-left">
+          <span className={`news-catdot news-catdot-${cat}`} />
+          <span className="news-mmeta-cat">{item.category}</span>
+          <span className="news-mmeta-sep">·</span>
+          <span className="news-mmeta-source">{item.source}</span>
+          {isPaper ? <span className="news-papertag">Paper</span> : null}
         </span>
-        <span className="news-meta-right">
-          <time className="news-age" dateTime={when.toISOString()} title={when.toLocaleString("en-US")}>
-            {compactTime(item.publishedAt, now)}
-          </time>
-          <span className="news-arrow" aria-hidden="true">
-            ↗
+        <span className="news-age">{age}</span>
+      </span>
+      <span className="news-zone-meta">
+        <span className="news-catline">
+          <span className={`news-catdot news-catdot-${cat}`} aria-hidden="true" />
+          <span className="news-catlabel">{item.category}</span>
+          {isPaper ? <span className="news-papertag">Paper</span> : null}
+        </span>
+        <span className="news-srcline">
+          <span className="news-source-name">
+            {item.source}
+            {domain ? <span className="news-domain"> · {domain}</span> : null}
           </span>
+          <span className="news-srsep" aria-hidden="true">
+            ·
+          </span>
+          <time className="news-age" dateTime={when.toISOString()} title={when.toLocaleString("en-US")}>
+            {age}
+          </time>
         </span>
       </span>
-      <span className="news-title">{item.title}</span>
-      {hasDesc ? <span className="news-snippet">{snippet}</span> : null}
+      <span className="news-zone-main">
+        <span className="news-title">{item.title}</span>
+        {hasDesc ? <span className="news-snippet">{snippet}</span> : null}
+      </span>
+      <span className="news-zone-side">
+        <span className="news-arrow" aria-hidden="true">
+          ↗
+        </span>
+      </span>
     </a>
   );
 }
@@ -90,17 +114,39 @@ function NewsPills({ item }: { item: NewsItem }) {
   );
 }
 
+type BandLabel = "TODAY" | "YESTERDAY" | "EARLIER THIS WEEK";
+const BAND_ORDER: BandLabel[] = ["TODAY", "YESTERDAY", "EARLIER THIS WEEK"];
+
+/** Local-calendar-day banding for the /news river (readability pass). */
+function bandFor(publishedAt: number, nowMs: number): BandLabel {
+  const startOfDay = (t: number) => {
+    const d = new Date(t);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  };
+  const days = Math.round((startOfDay(nowMs) - startOfDay(publishedAt)) / 86_400_000);
+  if (days <= 0) return "TODAY";
+  if (days === 1) return "YESTERDAY";
+  return "EARLIER THIS WEEK";
+}
+
+type Entry =
+  | { kind: "band"; label: BandLabel }
+  | { kind: "item"; item: NewsItem; storyIdx: number };
+
 export function NewsFeed({
   items,
   limit = 7,
   showFilters = true,
   card = false,
+  timeBands = false,
 }: {
   items: NewsItem[];
   limit?: number;
   showFilters?: boolean;
   /** Landing-page card mode: spec header (live dot, filter row) + mobile foot bar. */
   card?: boolean;
+  /** /news only: group the river under TODAY / YESTERDAY / EARLIER THIS WEEK bars. */
+  timeBands?: boolean;
   /** Accepted for call-site compatibility; sync state now lives in the footer freshness line. */
   fetchedAt?: number;
 }) {
@@ -138,6 +184,24 @@ export function NewsFeed({
     return filtered.slice(0, limit);
   }, [items, filter, limit]);
 
+  // Render sequence: with time bands, stories keep their balanced order
+  // inside each band; band bars are markers, never story rows (sponsored
+  // interstitial counting below uses storyIdx only).
+  const entries = useMemo<Entry[]>(() => {
+    if (!timeBands) return visible.map((item, i) => ({ kind: "item", item, storyIdx: i }));
+    const buckets = new Map<BandLabel, NewsItem[]>(BAND_ORDER.map((b) => [b, []]));
+    for (const item of visible) buckets.get(bandFor(item.publishedAt, now))?.push(item);
+    const out: Entry[] = [];
+    let story = 0;
+    for (const label of BAND_ORDER) {
+      const bucket = buckets.get(label) ?? [];
+      if (bucket.length === 0) continue;
+      out.push({ kind: "band", label });
+      for (const item of bucket) out.push({ kind: "item", item, storyIdx: story++ });
+    }
+    return out;
+  }, [visible, timeBands, now]);
+
   const pills = showFilters ? (
     <div className="news-filters" role="tablist" aria-label="Filter news by source type">
       {FILTERS.map((f) => (
@@ -164,11 +228,19 @@ export function NewsFeed({
     ) : (
       <>
         <ul className="news-list">
-          {visible.map((item, idx) => {
+          {entries.map((entry) => {
+            if (entry.kind === "band") {
+              return (
+                <li key={`band-${entry.label}`} className="news-band">
+                  <span className="news-band-bar">{entry.label}</span>
+                </li>
+              );
+            }
+            const { item, storyIdx } = entry;
             // Sponsored interstitial (Warm Ember card, never a news row):
             // homepage card after row 3; full feed after rows 3, 13, 23
             // (capped at 3). Only between rows, never after the last one.
-            const after = idx + 1;
+            const after = storyIdx + 1;
             const showAd =
               AD_SLOT.enabled &&
               visible.length > after &&
