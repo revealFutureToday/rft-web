@@ -1006,6 +1006,12 @@
 .guide-btn:hover {
   border-color: var(--curve-linear);
 }
+/* /optout renders .guide-btn on real <button> elements: inherit the page
+   font (buttons default to the UA font) and show a pointer. */
+button.guide-btn {
+  font-family: inherit;
+  cursor: pointer;
+}
 .guide-btn-primary {
   background: var(--curve-linear);
   border-color: var(--curve-linear);

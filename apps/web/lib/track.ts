@@ -19,6 +19,13 @@ declare global {
 
 export function track(event: string, data?: Record<string, string>): void {
   try {
+    // Owner opt-out (/optout sets localStorage "rft-owner" = "1"): custom
+    // events stop too, so the owner's own clicks never reach Umami even in
+    // edge cases where its pageview kill switch ("umami.disabled") does not
+    // apply. Normal visitors never carry the flag and are unaffected.
+    if (window.localStorage.getItem("rft-owner") === "1") {
+      return;
+    }
     window.umami?.track(event, data);
   } catch {
     /* analytics must never break the UI */

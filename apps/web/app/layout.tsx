@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Analytics } from "@vercel/analytics/next";
+import { AnalyticsGate } from "../components/AnalyticsGate";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { GlobalNav } from "../components/GlobalNav";
 import "@rft/ui/tokens.css";
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <GlobalNav />
         {children}
-        <Analytics />
+        <AnalyticsGate />
         {UMAMI_WEBSITE_ID ? (
           <Script
             src="https://cloud.umami.is/script.js"
