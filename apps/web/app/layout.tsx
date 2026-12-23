@@ -27,6 +27,17 @@ export const metadata: Metadata = {
   description:
     "Live global counters, a 15-minute AI news feed, and a curve-fitting trend sandbox. The future, shown in numbers.",
   alternates: { canonical: "/" },
+  // Explicit icons block: once metadata.icons exists it replaces the
+  // file-convention set wholesale, so the SVG (app/icon.svg) and the
+  // apple touch icon (app/apple-icon.png) are listed here too.
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     type: "website",
     siteName: "Reveal Future Today",

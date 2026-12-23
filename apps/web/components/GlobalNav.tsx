@@ -58,7 +58,8 @@ export function GlobalNav() {
         </a>
         <div className="globalnav-inner">
           <Link href="/" className="globalnav-brand" onClick={onBrandClick}>
-            <span className="globalnav-brand-dot" aria-hidden="true" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark.svg" alt="" width={22} height={22} className="globalnav-brand-mark" aria-hidden="true" />
             <span className="globalnav-wordmark">Reveal Future Today</span>
           </Link>
           <nav className="globalnav-links" aria-label="Primary">

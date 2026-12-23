@@ -31,6 +31,17 @@ const C = {
   brand: "#00E5FF",
 };
 
+// Monochrome logo watermark for the export's footer band: the brand mark
+// with every fill recoloured to the muted slate (#8B9BB4), so it signs the
+// card without fighting the coloured curves.
+const LOGO_MONO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" role="img" aria-label="Reveal Future Today">
+  <path fill="#8B9BB4" d="M 6.5 6 A 0.5 0.5 0 0 1 7 6.5 V 7.7 A 0.5 0.5 0 0 1 6.5 8.2 H 4.2 V 23.8 H 6.5 A 0.5 0.5 0 0 1 7 24.3 V 25.5 A 0.5 0.5 0 0 1 6.5 26 H 3 A 1 1 0 0 1 2 25 V 7 A 1 1 0 0 1 3 6 Z" />
+  <path fill="#8B9BB4" d="M 25.5 6 H 29 A 1 1 0 0 1 30 7 V 25 A 1 1 0 0 1 29 26 H 25.5 A 0.5 0.5 0 0 1 25 25.5 V 24.3 A 0.5 0.5 0 0 1 25.5 23.8 H 27.8 V 8.2 H 25.5 A 0.5 0.5 0 0 1 25 7.7 V 6.5 A 0.5 0.5 0 0 1 25.5 6 Z" />
+  <rect x="8.6" y="16" width="3.6" height="8" rx="0.8" fill="#8B9BB4" />
+  <rect x="14.2" y="12" width="3.6" height="12" rx="0.8" fill="#8B9BB4" />
+  <rect x="19.8" y="4" width="3.6" height="20" rx="0.8" fill="#8B9BB4" />
+</svg>`;
+
 function fontVar(name: string, fallback: string): string {
   if (typeof document === "undefined") return fallback;
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -75,6 +86,13 @@ export async function renderPng(input: PngInput): Promise<Blob> {
   const ui = fontVar("--font-inter", "system-ui, sans-serif");
   const mono = fontVar("--font-jetbrains-mono", "ui-monospace, Menlo, monospace");
   const meta = MODEL_META[input.model];
+  // Loaded defensively: a failed decode must never break the export.
+  const logoImg = await new Promise<HTMLImageElement | null>((resolve) => {
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = () => resolve(null);
+    i.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(LOGO_MONO_SVG)}`;
+  });
   const neon = meta.hex;
   const neonA = (a: number) => `rgba(${meta.rgb}, ${a})`;
 
@@ -297,11 +315,20 @@ export async function renderPng(input: PngInput): Promise<Blob> {
   ctx.globalAlpha = 1;
   ctx.restore();
 
+  // Logo watermark — bottom-left corner of the footer band, clear of the
+  // chart panel (which ends 64px above the canvas bottom).
+  if (logoImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(logoImg, 48, H - 46, 26, 26);
+    ctx.restore();
+  }
+
   // Footer attribution
   ctx.textAlign = "left";
   ctx.font = `500 14px ${ui}`;
   ctx.fillStyle = C.muted;
-  ctx.fillText("REVEAL FUTURE TODAY · All math runs locally in your browser", 48, H - 32);
+  ctx.fillText("REVEAL FUTURE TODAY · All math runs locally in your browser", 86, H - 32);
   ctx.textAlign = "right";
   ctx.fillStyle = C.text2;
   ctx.font = `400 14px ${mono}`;
