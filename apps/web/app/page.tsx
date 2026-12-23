@@ -70,7 +70,6 @@ export default async function LandingPage() {
 
       <main className="landing-main">
         <div className="tele-row">
-          <PopulationCard />
           <section className="tele-card" id="ai-news-card" aria-label="Live AI News">
             <div className="tele-card-head">
               <h2 className="tele-card-title">
@@ -82,6 +81,7 @@ export default async function LandingPage() {
             </div>
             <NewsFeed items={items} limit={7} />
           </section>
+          <PopulationCard />
         </div>
 
         <SandboxPreview />

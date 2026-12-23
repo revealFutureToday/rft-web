@@ -59,7 +59,10 @@ export function NewsFeed({
           <li key={item.url}>
             <a className="news-row" href={item.url} target="_blank" rel="noopener">
               <span className={`news-source news-source-${item.category.toLowerCase()}`}>{item.source}</span>
-              <span className="news-title">{item.title}</span>
+              <span className="news-main">
+                <span className="news-title">{item.title}</span>
+                {item.snippet ? <span className="news-snippet">{item.snippet}</span> : null}
+              </span>
               <span className="news-age">{relativeTime(item.publishedAt, now)}</span>
               <span className="news-arrow" aria-hidden="true">
                 ↗
