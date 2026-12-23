@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "@rft/ui/tokens.css";
 import "@rft/ui/components.css";
 import "./globals.css";
+import "./landing.css";
 
 const display = Space_Grotesk({ subsets: ["latin"], weight: ["700"], variable: "--font-space-grotesk", display: "swap" });
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-inter", display: "swap" });
@@ -14,9 +15,9 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Trend Extrapolation Sandbox · Reveal Future Today",
+  title: "Reveal Future Today — the future, shown in numbers",
   description:
-    "What if this continues? Fit linear, exponential, S-curve and power-law trends to real data and project them forward — all math runs locally in your browser.",
+    "Live global counters, a 15-minute AI news feed, and a curve-fitting trend sandbox. The future, shown in numbers.",
 };
 
 export const viewport: Viewport = {
