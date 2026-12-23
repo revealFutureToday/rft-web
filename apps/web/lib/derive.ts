@@ -124,8 +124,9 @@ export function computeKpis(fit: FitResult, points: readonly Point[], targetX: n
       pctText: formatPct(pct),
     },
     doubling,
-    // R² can be negative for log-fitted models judged in original space; show "< 0".
-    r2: { value: fit.r2, text: fit.r2 < 0 ? "< 0" : fit.r2.toFixed(3) },
+    // R² can be negative for log-fitted models judged in original space;
+    // show the real value (e.g. -0.412), never a "< 0" placeholder.
+    r2: { value: fit.r2, text: Number.isFinite(fit.r2) ? fit.r2.toFixed(3) : "—" },
     equation: fit.equation,
   };
 }

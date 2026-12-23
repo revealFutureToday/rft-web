@@ -208,7 +208,19 @@ export function Sandbox() {
 
       <main className="shell">
         <aside className="rail" aria-label="Controls">
-          {/* 1 + 2 — Dataset & data (mobile: collapsed accordion) */}
+          {/* 1 — Dataset (mobile: lifted to the very top of the Sandbox via
+              .sec-dataset order, so the picker is the first control a phone
+              user meets; desktop rail order is unchanged) */}
+          <section className="rail-sec sec-dataset">
+            <div className="rail-block">
+              <h2 className="rft-section-label sec-title">
+                <span className="sec-num">1</span> Dataset
+              </h2>
+              <DatasetPicker value={state.datasetId} customCount={points.length} onSelect={selectAny} />
+            </div>
+          </section>
+
+          {/* 2 — Paste data (mobile: collapsed accordion, stays below) */}
           <section className={`rail-sec sec-data${dataOpen ? " is-open" : ""}`}>
             <button
               type="button"
@@ -227,15 +239,14 @@ export function Sandbox() {
             <div id="data-body" className="data-body">
               <div className="rail-block">
                 <h2 className="rft-section-label sec-title">
-                  <span className="sec-num">1</span> Dataset
-                </h2>
-                <DatasetPicker value={state.datasetId} customCount={points.length} onSelect={selectAny} />
-              </div>
-              <div className="rail-block">
-                <h2 className="rft-section-label sec-title">
                   <span className="sec-num">2</span> Paste data
                 </h2>
-                <DataInput text={state.text} onChange={(text) => dispatch({ type: "editText", text })} />
+                <DataInput
+                  text={state.text}
+                  onChange={(text) => dispatch({ type: "editText", text })}
+                  datasetName={state.datasetId ? name : undefined}
+                  datasetPoints={points.length}
+                />
               </div>
             </div>
           </section>

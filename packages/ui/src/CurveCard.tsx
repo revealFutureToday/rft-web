@@ -48,7 +48,7 @@ export function CurveCard({ model, r2, selected, disabled = false, disabledReaso
       <CurveIcon model={model} />
       <span className="rft-curve-name">{meta.label}</span>
       <span className="rft-r2-pill rft-num" aria-label={r2 === null ? "R squared not available" : `R squared ${r2.toFixed(3)}`}>
-        R² {r2 === null ? "—" : r2 < 0 ? "< 0" : r2.toFixed(3)}
+        R² {r2 === null || !Number.isFinite(r2) ? "—" : r2.toFixed(3)}
       </span>
     </button>
   );

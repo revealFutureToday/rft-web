@@ -280,6 +280,9 @@
   top: 44px;
   left: 0;
   right: 0;
+  /* Never wider than the viewport minus the page's mobile side padding,
+     even if an ancestor's width is ever wider than the screen. */
+  max-width: calc(100vw - 28px);
   padding: 8px;
   background: var(--bg-elevated);
   border: 1px solid var(--border-active);
@@ -306,6 +309,7 @@
 .ds-list {
   max-height: 320px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 .ds-group {
   padding: 8px 8px 4px;
@@ -328,6 +332,7 @@
 }
 .ds-option-name {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   font-size: 13px;
@@ -337,6 +342,7 @@
   font-size: 11px;
   font-weight: 400;
   color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 .ds-empty {
   padding: 10px;
@@ -770,6 +776,32 @@
   }
   .sec-data {
     order: 6;
+  }
+  /* Dataset selection is the FIRST control on mobile (owner's ask): the
+     picker section leads the Sandbox, above the chart and the KPI cards.
+     Same single control/state as desktop — only its flex order and panel
+     styling change. */
+  .sec-dataset {
+    order: 0;
+    position: relative;
+    z-index: 30;
+    padding: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-panel);
+  }
+  /* iOS auto-zooms (and pans) the page when a focused input's font-size is
+     under 16px, which left the Sandbox horizontally shifted after using
+     the dataset search. 16px inputs keep iOS from zooming at all. The
+     textarea backdrop must match the textarea exactly or its line
+     highlights drift. */
+  .ds-search {
+    font-size: 16px;
+    height: 40px;
+  }
+  .ta,
+  .ta-backdrop {
+    font-size: 16px;
   }
   .sec-export-mobile {
     order: 7;
