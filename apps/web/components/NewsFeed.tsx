@@ -110,6 +110,27 @@ export function NewsFeed({
     return () => clearInterval(id);
   }, []);
 
+  // Command palette (Stage 4): a pending filter set from another page, and
+  // live filter events while on the landing.
+  useEffect(() => {
+    try {
+      const pending = window.sessionStorage.getItem("rft-pending-news-filter");
+      if (pending && (FILTERS as readonly string[]).includes(pending)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setFilter(pending as (typeof FILTERS)[number]);
+        window.sessionStorage.removeItem("rft-pending-news-filter");
+      }
+    } catch {
+      /* ignore */
+    }
+    const onEvt = (e: Event) => {
+      const f = (e as CustomEvent<string>).detail;
+      if ((FILTERS as readonly string[]).includes(f)) setFilter(f as (typeof FILTERS)[number]);
+    };
+    window.addEventListener("rft:news-filter", onEvt);
+    return () => window.removeEventListener("rft:news-filter", onEvt);
+  }, []);
+
   const visible = useMemo(() => {
     const filtered = filter === "All" ? items : items.filter((i) => i.category === filter);
     return filtered.slice(0, limit);

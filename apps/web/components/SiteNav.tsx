@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { CommandPalette } from "./CommandPalette";
 
 const TOOLS = [
   { href: "/sandbox", name: "Sandbox", desc: "Fit trends, project futures", pill: "ENGINE" },
@@ -59,6 +60,7 @@ export function SiteNav() {
           <span className="sitenav-clock" aria-hidden="true">
             {clock}
           </span>
+          <CommandPalette />
           <button
             type="button"
             className="sitenav-menu-btn"

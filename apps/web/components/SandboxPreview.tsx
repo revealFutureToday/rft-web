@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { fitAll, formatCompact, MODEL_IDS, type FitResult, type ModelId } from "@rft/trend-math";
 import { getDataset } from "../lib/datasets";
@@ -31,6 +31,16 @@ export function SandboxPreview() {
   const [hidden, setHidden] = useState<ModelId[]>([]);
   const [focusId, setFocusId] = useState<ModelId | null>(null);
   const [hoverYear, setHoverYear] = useState<number | null>(null);
+
+  // Command palette (Stage 4): dataset switch events while on the landing.
+  useEffect(() => {
+    const onEvt = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (PRESET_IDS.includes(id as (typeof PRESET_IDS)[number])) setPresetId(id);
+    };
+    window.addEventListener("rft:sandbox-dataset", onEvt);
+    return () => window.removeEventListener("rft:sandbox-dataset", onEvt);
+  }, []);
 
   const view = useMemo(() => {
     const ds = getDataset(presetId);

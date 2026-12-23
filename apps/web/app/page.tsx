@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { fitAll, formatCompact, type FitResult, type ModelId } from "@rft/trend-math";
 import { SiteNav } from "../components/SiteNav";
+import { FeaturedBadge } from "../components/FeaturedBadge";
 import { SiteFooter } from "../components/SiteFooter";
 import { ShareRedirect } from "../components/ShareRedirect";
 import { PopulationStrip, PopulationCard } from "../components/PopulationClock";
@@ -56,6 +57,7 @@ export default async function LandingPage() {
     <div className="app">
       <ShareRedirect />
       <SiteNav />
+      <FeaturedBadge />
       <header className="hero">
         <div className="hero-left">
           <span className="hero-eyebrow">

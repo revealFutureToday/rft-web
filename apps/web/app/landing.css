@@ -1776,3 +1776,166 @@ a.pulse-strip:hover .pulse-headline {
   color: var(--semantic-warning);
   font-weight: 700;
 }
+
+/* ---------- Stage 4 Phase C: command palette + featured badge ---------- */
+.cmdk-pill {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-active);
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  flex: none;
+}
+.cmdk-pill:hover {
+  color: var(--brand-cyan);
+  border-color: var(--brand-cyan);
+}
+@media (max-width: 1023px) {
+  /* The ⌘K pill is desktop-only; the keyboard shortcut itself still works. */
+  .cmdk-pill {
+    display: none;
+  }
+}
+.cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 12, 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 16px 16px;
+}
+.cmdk {
+  width: min(580px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border-active);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.cmdk-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: var(--ff-ui);
+  font-size: 16px;
+  padding: 16px 18px;
+  outline: none;
+}
+.cmdk-input::placeholder {
+  color: var(--text-muted);
+}
+.cmdk-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.cmdk-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.cmdk-item.is-active {
+  background: var(--surface-elevated);
+}
+.cmdk-item-label {
+  font-size: 14px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmdk-item-hint {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  flex: none;
+}
+.cmdk-verdict {
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.cmdk-verdict-fits { color: var(--semantic-success); }
+.cmdk-verdict-tight { color: #ffb800; }
+.cmdk-verdict-no { color: var(--semantic-error); }
+.cmdk-empty {
+  padding: 14px 12px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+.cmdk-foot {
+  border-top: 1px solid var(--border-subtle);
+  padding: 9px 18px;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.featured-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1600px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px auto 0;
+  padding: 0 24px;
+}
+@media (min-width: 1024px) {
+  .featured-badge {
+    max-width: 1440px;
+  }
+}
+.featured-badge-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-decoration: none;
+  background: rgba(0, 229, 255, 0.07);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.featured-badge-link:hover {
+  background: rgba(0, 229, 255, 0.13);
+}
+.featured-badge-tag {
+  font-family: var(--ff-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--brand-cyan);
+}
+.featured-badge-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px;
+}
+.featured-badge-close:hover {
+  color: var(--text-primary);
+}
