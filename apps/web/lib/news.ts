@@ -16,6 +16,49 @@ export interface NewsItem {
   publishedAt: number;
   /** Short plain-text teaser from the source itself; "" when the source gives none. */
   snippet: string;
+  /** Stage 3 cross-link: calculator model slug when the item names a model family. */
+  modelSlug?: string;
+  /** Stage 3 cross-link: sandbox dataset id when the item matches a trend keyword set. */
+  datasetId?: string;
+}
+
+/**
+ * Stage 3 (Phase B) cross-links — deterministic keyword matching of an item's
+ * title + snippet against the model families in the Can I Run It? calculator
+ * and the Sandbox trend datasets. Fixed tables; first match wins.
+ */
+const MODEL_FAMILY_MATCHES: { re: RegExp; slug: string }[] = [
+  { re: /\bgpt-oss\b/i, slug: "gptoss-120b" },
+  { re: /\bdeepseek\b/i, slug: "deepseek-distill-32b" },
+  { re: /\bllama\b/i, slug: "llama31-8b" },
+  { re: /\bqwen\b/i, slug: "qwen25-32b" },
+  { re: /\bmistral\b/i, slug: "mistral-small-24b" },
+  { re: /\bgemma\b/i, slug: "gemma3-27b" },
+  { re: /\bphi-?[34]\b/i, slug: "phi4-14b" },
+];
+
+const DATASET_MATCHES: { re: RegExp; datasetId: string }[] = [
+  { re: /\b(compute|gpus?|training|clusters?|supercomputers?|data ?cent(?:re|er)s?|flops?)\b/i, datasetId: "ai-compute" },
+  { re: /\b(solar|photovoltaics?|pv)\b/i, datasetId: "solar" },
+  { re: /\b(evs?|electric vehicles?|batter(?:y|ies))\b/i, datasetId: "us-ev" },
+];
+
+export function matchNewsItem(item: { title: string; snippet: string }): { modelSlug?: string; datasetId?: string } {
+  const text = `${item.title} ${item.snippet}`;
+  const out: { modelSlug?: string; datasetId?: string } = {};
+  for (const m of MODEL_FAMILY_MATCHES) {
+    if (m.re.test(text)) {
+      out.modelSlug = m.slug;
+      break;
+    }
+  }
+  for (const d of DATASET_MATCHES) {
+    if (d.re.test(text)) {
+      out.datasetId = d.datasetId;
+      break;
+    }
+  }
+  return out;
 }
 
 const UA = { "user-agent": "RevealFutureToday/1.0 (+https://revealFutureToday.com)" };
@@ -307,7 +350,10 @@ export async function getNews(limit = 60): Promise<NewsItem[]> {
 
 export async function getNewsFeed(limit = 60): Promise<{ items: NewsItem[]; fetchedAt: number }> {
   const items = await getNews(limit);
-  return { items, fetchedAt: Date.now() };
+  return {
+    items: items.map((item) => ({ ...item, ...matchNewsItem(item) })),
+    fetchedAt: Date.now(),
+  };
 }
 
 export function relativeTime(publishedAt: number, nowMs: number): string {

@@ -36,6 +36,15 @@ export function Sandbox() {
       if (restored) dispatch({ type: "restore", state: restored });
     };
     apply();
+    // Stage 3 (Phase B): ?dataset=<id> as an ADDITIONAL entry input (news
+    // cross-link pills). The hash stays authoritative — this only runs when
+    // no hash state was restored, and hash behaviour is untouched.
+    if (!decodeState(window.location.hash)) {
+      const wanted = new URLSearchParams(window.location.search).get("dataset");
+      if (wanted && getDataset(wanted)) {
+        dispatch({ type: "selectDataset", id: wanted });
+      }
+    }
     window.addEventListener("hashchange", apply);
     return () => {
       window.removeEventListener("hashchange", apply);

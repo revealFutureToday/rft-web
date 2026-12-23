@@ -69,18 +69,21 @@ function NewsRow({ item, now }: { item: NewsItem; now: number }) {
   );
 }
 
-function SyncIndicator({ fetchedAt, now }: { fetchedAt: number; now: number }) {
-  const age = Math.max(0, now - fetchedAt);
-  const mins = Math.floor(age / 60_000);
-  const hrs = Math.floor(mins / 60);
-  const days = Math.floor(hrs / 24);
-  const rel = mins < 1 ? "<1M" : mins < 60 ? `${mins}M` : hrs < 24 ? `${hrs}H` : `${days}D`;
-  const relShort = mins < 1 ? "<1m" : mins < 60 ? `${mins}m` : hrs < 24 ? `${hrs}h` : `${days}d`;
-  const stale = age > 20 * 60_000;
+/** Stage 3 cross-link pills — siblings of the row link, inside the same <li>. */
+function NewsPills({ item }: { item: NewsItem }) {
+  if (!item.modelSlug && !item.datasetId) return null;
   return (
-    <span className={`newscard-sync${stale ? " is-stale" : ""}`}>
-      <span className="newscard-sync-full">{stale ? `STALE ${rel}` : `SYNCED ${rel} AGO`}</span>
-      <span className="newscard-sync-short">{stale ? `stale ${relShort}` : `${relShort} ago`}</span>
+    <span className="news-pills">
+      {item.modelSlug && (
+        <Link href={`/can-i-run-it?model=${item.modelSlug}`} className="news-pill news-pill-vram">
+          Check VRAM →
+        </Link>
+      )}
+      {item.datasetId && (
+        <Link href={`/sandbox?dataset=${item.datasetId}`} className="news-pill news-pill-trend">
+          See Trend →
+        </Link>
+      )}
     </span>
   );
 }
@@ -90,14 +93,13 @@ export function NewsFeed({
   limit = 7,
   showFilters = true,
   card = false,
-  fetchedAt,
 }: {
   items: NewsItem[];
   limit?: number;
   showFilters?: boolean;
-  /** Landing-page card mode: spec header (live dot, sync state, filter row) + mobile foot bar. */
+  /** Landing-page card mode: spec header (live dot, filter row) + mobile foot bar. */
   card?: boolean;
-  /** Server fetch time (epoch ms) driving the header sync indicator in card mode. */
+  /** Accepted for call-site compatibility; sync state now lives in the footer freshness line. */
   fetchedAt?: number;
 }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
@@ -142,6 +144,7 @@ export function NewsFeed({
           {visible.map((item) => (
             <li key={item.url}>
               <NewsRow item={item} now={now} />
+              <NewsPills item={item} />
             </li>
           ))}
         </ul>
@@ -157,8 +160,7 @@ export function NewsFeed({
             <div className="newscard-title-cluster">
               <span className="newscard-live-dot" aria-hidden="true" />
               <h2 className="newscard-title">Live AI News</h2>
-              <span className="newscard-vdivider" aria-hidden="true" />
-              {fetchedAt ? <SyncIndicator fetchedAt={fetchedAt} now={now} /> : null}
+              {/* Sync state moved to the global footer freshness line (Stage 3). */}
             </div>
             <Link href="/news" className="newscard-fullfeed">
               Full Feed{" "}
