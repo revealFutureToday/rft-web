@@ -2145,9 +2145,9 @@ a.pulse-strip:hover .pulse-headline {
     display: grid;
     grid-template-columns: auto 1fr auto;
     column-gap: 10px;
-    row-gap: 4px;
+    row-gap: 3px;
     min-height: 68px;
-    padding: 10px 12px;
+    padding: 8px 12px;
     align-items: center;
   }
   .partner-logo-strip {
@@ -2216,6 +2216,9 @@ a.pulse-strip:hover .pulse-headline {
   /* Homepage news card, mobile: the base rule hides li:nth-child(n+6)
      (5 rows + footbar). With the interstitial as the 4th child, shift the
      cut-off by one so mobile still shows exactly 5 news rows + the card. */
+  .tele-card-news .news-list:has(> li.news-feed-ad) li:nth-child(6) {
+    display: block;
+  }
   .tele-card-news .news-list:has(> li.news-feed-ad) li:nth-child(n + 7) {
     display: none;
   }
