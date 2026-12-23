@@ -1170,6 +1170,11 @@ a.pulse-strip:hover .pulse-headline {
   .globalnav-links {
     display: none;
   }
+  /* With the links hidden, their margin-right:auto spacer is gone; push
+     the button pair to the right edge of the bar (owner: "the position"). */
+  .globalnav-right {
+    margin-left: auto;
+  }
   .globalnav-menu-btn {
     display: inline-flex;
     align-items: center;
