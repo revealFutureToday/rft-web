@@ -28,7 +28,7 @@ export default function FreefallGuidePage() {
             <span className="pill-short">GUIDE</span>
           </span>
           <Link className="hdr-btn" href="/">
-            <span className="hdr-btn-label">Trend Sandbox</span>
+            Trend Sandbox
           </Link>
         </div>
       </header>
