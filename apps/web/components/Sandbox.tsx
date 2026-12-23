@@ -6,6 +6,7 @@ import { CurveCard, HorizonSlider, MODEL_META, MODEL_ORDER, Toggle, TrendChart, 
 import { AboutModal } from "./AboutModal";
 import { DataInput } from "./DataInput";
 import { DatasetPicker } from "./DatasetPicker";
+import { track } from "../lib/track";
 import { ExportBar } from "./ExportBar";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
@@ -70,6 +71,7 @@ export function Sandbox() {
 
   const selectAny = useCallback(
     (id: string) => {
+      track("sandbox-dataset", { dataset: id });
       if (isMarketId(id)) void loadMarket(id);
       else dispatch({ type: "selectDataset", id });
     },

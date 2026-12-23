@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "@rft/ui/tokens.css";
 import "@rft/ui/components.css";
@@ -26,10 +28,25 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+// Umami Cloud is env-gated: the script renders only when the owner has
+// created the Umami website and set NEXT_PUBLIC_UMAMI_WEBSITE_ID in the
+// Vercel project. Unset = no script in the page at all (verified live).
+const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${inter.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+        {UMAMI_WEBSITE_ID ? (
+          <Script
+            src="https://cloud.umami.is/script.js"
+            data-website-id={UMAMI_WEBSITE_ID}
+            strategy="afterInteractive"
+          />
+        ) : null}
+      </body>
     </html>
   );
 }

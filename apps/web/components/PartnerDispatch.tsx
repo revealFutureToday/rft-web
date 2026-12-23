@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AD_SLOT } from "../lib/ad-slot";
+import { track } from "../lib/track";
 
 /**
  * Warm Ember sponsored placements (see lib/ad-slot.ts). Two variants share
@@ -27,7 +28,13 @@ export function SponsorStrip() {
       <span className="partner-strip-title">{s.title}</span>
       <span className="partner-strip-line">{s.line}</span>
       <span className="partner-strip-mobileline">{s.mobileLine}</span>
-      <a className="partner-cta partner-strip-cta" href={AD_SLOT.href} target="_blank" rel="noopener sponsored">
+      <a
+        className="partner-cta partner-strip-cta"
+        href={AD_SLOT.href}
+        target="_blank"
+        rel="noopener sponsored"
+        onClick={() => track("sponsor-cta-click", { placement: "strip" })}
+      >
         <span className="partner-cta-full">{s.ctaText}</span>
         <span className="partner-cta-short">{s.mobileCtaText}</span>
       </a>
@@ -35,7 +42,9 @@ export function SponsorStrip() {
   );
 }
 
-export function SponsorFeedCard() {
+export type SponsorPlacement = "feed-home" | "feed-news" | "freefall";
+
+export function SponsorFeedCard({ placement = "feed-news" }: { placement?: SponsorPlacement }) {
   const ref = useRef<HTMLElement | null>(null);
   const [entered, setEntered] = useState(false);
 
@@ -80,7 +89,13 @@ export function SponsorFeedCard() {
         <p className="partner-feed-headline">{f.headline}</p>
         <p className="partner-feed-line">{f.line}</p>
         <div className="partner-feed-actions">
-          <a className="partner-cta" href={AD_SLOT.href} target="_blank" rel="noopener sponsored">
+          <a
+            className="partner-cta"
+            href={AD_SLOT.href}
+            target="_blank"
+            rel="noopener sponsored"
+            onClick={() => track("sponsor-cta-click", { placement })}
+          >
             {f.ctaText}
           </a>
           <span className="partner-domain">{AD_SLOT.domain} ↗</span>

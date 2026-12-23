@@ -253,7 +253,7 @@ export function NewsFeed({
                 </li>
                 {showAd ? (
                   <li className="news-feed-ad">
-                    <SponsorFeedCard />
+                    <SponsorFeedCard placement={card ? "feed-home" : "feed-news"} />
                   </li>
                 ) : null}
               </Fragment>

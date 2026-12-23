@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { parseHardwareQuery } from "../lib/palette";
+import { track } from "../lib/track";
 
 /**
  * Command palette (Stage 4 Phase C) — Cmd/Ctrl+K or the navbar ⌘K pill.
@@ -173,6 +174,7 @@ export function CommandPalette() {
     // dataset open (Ankit, 2026-12-23: "keep the deep link for Ctrl K").
     // Never switch the homepage preview in place from the palette.
     close();
+    track("palette-dataset", { dataset: item.datasetId });
     router.push(`/sandbox?dataset=${item.datasetId}`);
   };
 

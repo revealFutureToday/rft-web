@@ -12,6 +12,7 @@ import {
   type MarketSeries,
 } from "../lib/markets";
 import { LiveMarketsPill } from "./LiveMarketsPill";
+import { track } from "../lib/track";
 import { MethodPopover } from "./MethodPopover";
 
 const PRESET_IDS = ["solar", "ai-compute", "us-ev"] as const;
@@ -194,6 +195,7 @@ export function SandboxPreview() {
       className="preview-expand"
       aria-label="Open in Sandbox"
       title="Open in Sandbox"
+      onClick={() => track("expand-sandbox", { dataset: presetId })}
     >
       <svg
         width="15"

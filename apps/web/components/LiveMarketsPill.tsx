@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { abbrevPrice, fetchMarketSummary, formatPrice, type MarketSummary } from "../lib/markets";
+import { track } from "../lib/track";
 
 interface Props {
   /** Currently selected market dataset in the homepage preview (for highlight). */
@@ -24,6 +25,11 @@ interface Props {
  * not a live feed.
  */
 export function LiveMarketsPill({ activeId, onSelect }: Props) {
+  // In-place preview switch (homepage) — counted for Umami when it exists.
+  const select = (id: string) => {
+    track("pill-dataset", { dataset: id });
+    onSelect?.(id);
+  };
   const [btc, setBtc] = useState<MarketSummary | null>(null);
   const [eth, setEth] = useState<MarketSummary | null>(null);
 
@@ -65,7 +71,7 @@ export function LiveMarketsPill({ activeId, onSelect }: Props) {
           className={`mk-pill-seg${activeId === id ? " is-active" : ""}`}
           aria-label={label}
           aria-pressed={activeId === id}
-          onClick={() => onSelect(id)}
+          onClick={() => select(id)}
         >
           {segInner(s, sym)}
         </button>
@@ -92,7 +98,7 @@ export function LiveMarketsPill({ activeId, onSelect }: Props) {
           type="button"
           className="mk-pill-head"
           aria-label="Live markets — show Bitcoin in the preview chart"
-          onClick={() => onSelect("btc-usd")}
+          onClick={() => select("btc-usd")}
         >
           {head}
         </button>

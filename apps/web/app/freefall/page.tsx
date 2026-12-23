@@ -83,7 +83,7 @@ export default function FreefallGuidePage() {
           </ul>
         </section>
 
-        <SponsorFeedCard />
+        <SponsorFeedCard placement="freefall" />
 
         <section className="guide-sec">
           <h2>Requirements</h2>
