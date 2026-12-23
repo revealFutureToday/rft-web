@@ -2364,3 +2364,39 @@ a.pulse-strip:hover .pulse-headline {
     animation: none;
   }
 }
+
+/* Live pill as in-place preview switcher (Ankit override, 2026-12-23) */
+button.mk-pill-head {
+  font: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+button.mk-pill-seg {
+  font: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.mk-pill-seg.is-active {
+  background: rgba(255, 59, 48, 0.16);
+}
+.preview-chip-market.is-active {
+  border-color: rgba(255, 59, 48, 0.6);
+  color: var(--text-primary);
+  box-shadow: 0 0 10px rgba(255, 59, 48, 0.18);
+}
+.preview-chip-market-daily.is-active {
+  border-color: #475569;
+  box-shadow: none;
+}
+.preview-loading {
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 24px 4px;
+}
+.preview-live-age {
+  color: #ff3b30;
+}
