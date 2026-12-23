@@ -6,9 +6,15 @@ import { parseHardwareQuery } from "../lib/palette";
 
 /**
  * Command palette (Stage 4 Phase C) — Cmd/Ctrl+K or the navbar ⌘K pill.
- * Actions: jump to each tool/page, set the landing news filter, switch the
- * Sandbox preview dataset, and free-text hardware queries ("4090 qwen 32b")
- * with an inline verdict from the real shared maths. No external deps.
+ * Actions: jump to each tool/page, set the landing news filter, deep-link
+ * to any Sandbox dataset (static + live markets), and free-text hardware
+ * queries ("4090 qwen 32b") with an inline verdict from the real shared
+ * maths. No external deps.
+ *
+ * Open shortcuts: Cmd/Ctrl+K (robust key+code match — note some Mac
+ * browsers reserve Cmd/Ctrl+K for their own search/address bar and never
+ * deliver it to the page, so two more paths exist), Cmd/Ctrl+Shift+P, "/"
+ * while not typing in a field, and the navbar pill button.
  * Focus stays in the input; the list is driven by arrow keys + Enter, which
  * keeps focus handling sane without a trap library.
  */
@@ -43,9 +49,15 @@ const FILTER_ITEMS: Item[] = ["All", "Labs", "Papers", "HN"].map((f) => ({
 }));
 
 const DATASET_ITEMS: Item[] = [
-  { kind: "dataset", label: "Preview dataset: Global Solar Capacity", hint: "Sandbox preview", datasetId: "solar" },
-  { kind: "dataset", label: "Preview dataset: AI Training Compute", hint: "Sandbox preview", datasetId: "ai-compute" },
-  { kind: "dataset", label: "Preview dataset: US EV Sales Share", hint: "Sandbox preview", datasetId: "us-ev" },
+  { kind: "dataset", label: "Dataset: Global Solar Capacity", hint: "Sandbox", datasetId: "solar" },
+  { kind: "dataset", label: "Dataset: AI Training Compute", hint: "Sandbox", datasetId: "ai-compute" },
+  { kind: "dataset", label: "Dataset: US EV Sales Share", hint: "Sandbox", datasetId: "us-ev" },
+  { kind: "dataset", label: "Dataset: Cost of DNA Sequencing", hint: "Sandbox", datasetId: "dna" },
+  { kind: "dataset", label: "Dataset: World Population", hint: "Sandbox", datasetId: "population" },
+  { kind: "dataset", label: "Dataset: Global CO₂ Emissions", hint: "Sandbox", datasetId: "co2" },
+  { kind: "dataset", label: "Dataset: Bitcoin (BTC/USD)", hint: "Sandbox · Live market", datasetId: "btc-usd" },
+  { kind: "dataset", label: "Dataset: Ethereum (ETH/USD)", hint: "Sandbox · Live market", datasetId: "eth-usd" },
+  { kind: "dataset", label: "Dataset: Gold (PAXG/USD)", hint: "Sandbox · Daily market", datasetId: "xau-usd" },
 ];
 
 const BASE_ITEMS: Item[] = [...PAGE_ITEMS, ...FILTER_ITEMS, ...DATASET_ITEMS];
@@ -73,11 +85,36 @@ export function CommandPalette() {
   };
 
   useEffect(() => {
+    const isK = (e: KeyboardEvent) => e.key?.toLowerCase() === "k" || e.code === "KeyK";
+    const isP = (e: KeyboardEvent) => e.key?.toLowerCase() === "p" || e.code === "KeyP";
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && isK(e)) {
+        // Where the browser delivers Cmd/Ctrl+K to the page, take it over
+        // fully. (On Ankit's Mac the browser grabs it for its own search /
+        // address bar first and the key never reaches this listener —
+        // that is what the "/" shortcut and the pill below are for.)
         e.preventDefault();
         if (open) setOpen(false);
         else openPalette();
+        return;
+      }
+      if (mod && e.shiftKey && isP(e)) {
+        e.preventDefault();
+        if (!open) openPalette();
+        return;
+      }
+      if (!mod && !e.altKey && e.key === "/") {
+        // "/" opens the palette unless the user is typing somewhere —
+        // the YouTube/Google pattern; no Mac browser reserves it.
+        if (open) return;
+        const t = e.target as HTMLElement | null;
+        const typing =
+          !!t &&
+          (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+        if (typing) return;
+        e.preventDefault();
+        openPalette();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -132,13 +169,11 @@ export function CommandPalette() {
       }
       return;
     }
-    // dataset
+    // dataset — always deep-link to the full Sandbox page with that
+    // dataset open (Ankit, 2026-12-23: "keep the deep link for Ctrl K").
+    // Never switch the homepage preview in place from the palette.
     close();
-    if (pathname === "/") {
-      window.dispatchEvent(new CustomEvent("rft:sandbox-dataset", { detail: item.datasetId }));
-    } else {
-      router.push(`/sandbox?dataset=${item.datasetId}`);
-    }
+    router.push(`/sandbox?dataset=${item.datasetId}`);
   };
 
   const onInputKey = (e: React.KeyboardEvent) => {
@@ -163,10 +198,10 @@ export function CommandPalette() {
       <button
         type="button"
         className="cmdk-pill"
-        aria-label="Open command palette (Control or Command K)"
+        aria-label="Open command palette (Command K, Control K, or slash)"
         onClick={openPalette}
       >
-        ⌘K
+        ⌘K /
       </button>
       {open && (
         <div
@@ -213,7 +248,7 @@ export function CommandPalette() {
                 <li className="cmdk-empty">No matches — try a GPU + model, like “4060 llama 8b”.</li>
               )}
             </ul>
-            <div className="cmdk-foot">↑↓ navigate · Enter open · Esc close</div>
+            <div className="cmdk-foot">Open: ⌘K / Ctrl+K / &ldquo;/&rdquo; · ⌘⇧P also opens · ↑↓ navigate · Enter open · Esc close</div>
           </div>
         </div>
       )}

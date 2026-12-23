@@ -183,6 +183,37 @@ export function SandboxPreview() {
 
   const marketMeta = getMarketMeta(presetId);
 
+  // Expand icon at the chart's top-right: opens the full Sandbox with the
+  // dataset active in this preview right now (static or market). The preview
+  // has no single-model state to carry — its model toggles hide/focus curves
+  // around a computed best fit — so the link carries the dataset only; the
+  // Sandbox's own model selection starts from its defaults there.
+  const expandLink = (
+    <Link
+      href={`/sandbox?dataset=${presetId}`}
+      className="preview-expand"
+      aria-label="Open in Sandbox"
+      title="Open in Sandbox"
+    >
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M15 3h6v6" />
+        <path d="M9 21H3v-6" />
+        <path d="M21 3l-7 7" />
+        <path d="M3 21l7-7" />
+      </svg>
+    </Link>
+  );
+
   const leftColumn = (
     <div className="preview-left">
       <span className="preview-pill">INTERACTIVE ENGINE</span>
@@ -272,6 +303,7 @@ export function SandboxPreview() {
         <div className="preview-grid">
           {leftColumn}
           <div className="preview-plot">
+            {expandLink}
             <p className="preview-loading">{marketLoading ? "Loading live market data…" : "Loading…"}</p>
           </div>
         </div>
@@ -315,6 +347,7 @@ export function SandboxPreview() {
       <div className="preview-grid">
         {leftColumn}
         <div className="preview-plot">
+          {expandLink}
           <div className="preview-readout">
             {fmtYear(readoutYear)} {MODEL_LABEL[focus.model]}: {formatCompact(readoutValue)} {src.unit}
             {multiple !== null && Number.isFinite(multiple) && multiple > 0

@@ -828,6 +828,27 @@ a.pulse-strip:hover .pulse-headline {
 .preview-curve {
   filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.45));
 }
+.preview-expand {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.preview-expand:hover, .preview-expand:focus-visible {
+  color: var(--text-primary);
+  border-color: var(--curve-linear);
+}
 .preview-readout {
   position: absolute;
   top: 10px;
@@ -840,7 +861,9 @@ a.pulse-strip:hover .pulse-headline {
   border: 1px solid var(--border-active);
   border-radius: var(--radius-control);
   padding: 4px 10px;
-  max-width: calc(100% - 20px);
+  /* Leave the top-right corner to the expand icon (.preview-expand). */
+  right: 52px;
+  max-width: calc(100% - 62px);
 }
 .preview-source {
   margin: 8px 0 0;
