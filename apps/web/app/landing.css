@@ -2231,7 +2231,7 @@ a.pulse-strip:hover .pulse-headline {
 .preview-left {
   position: relative;
 }
-.live-pill {
+.mk-pill {
   position: absolute;
   top: 0;
   right: 0;
@@ -2246,13 +2246,13 @@ a.pulse-strip:hover .pulse-headline {
   font-family: var(--ff-mono);
   white-space: nowrap;
 }
-.live-pill-head {
+.mk-pill-head {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   text-decoration: none;
 }
-.live-pill-dot,
+.mk-pill-dot,
 .chip-live-dot {
   position: relative;
   width: 6px;
@@ -2261,16 +2261,16 @@ a.pulse-strip:hover .pulse-headline {
   border-radius: 50%;
   background: #ff3b30;
 }
-.live-pill-dot::after,
+.mk-pill-dot::after,
 .chip-live-dot::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
   border: 1px solid rgba(255, 59, 48, 0.7);
-  animation: live-dot-ring 2.2s ease-out infinite;
+  animation: mk-dot-ring 2.2s ease-out infinite;
 }
-@keyframes live-dot-ring {
+@keyframes mk-dot-ring {
   from {
     transform: scale(1);
     opacity: 0.7;
@@ -2280,14 +2280,14 @@ a.pulse-strip:hover .pulse-headline {
     opacity: 0;
   }
 }
-.live-pill-word {
+.mk-pill-word {
   font-family: Inter, sans-serif;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
   color: #ff3b30;
 }
-.live-pill-seg {
+.mk-pill-seg {
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
@@ -2295,25 +2295,25 @@ a.pulse-strip:hover .pulse-headline {
   border-radius: 6px;
   text-decoration: none;
 }
-.live-pill-seg:hover {
+.mk-pill-seg:hover {
   background: rgba(255, 255, 255, 0.06);
 }
-.live-pill-sym {
+.mk-pill-sym {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
   color: #94a3b8;
 }
-.live-pill-price,
-.live-pill-price-abbr {
+.mk-pill-price,
+.mk-pill-price-abbr {
   font-size: 12px;
   color: #f8fafc;
   font-variant-numeric: tabular-nums;
 }
-.live-pill-price-abbr {
+.mk-pill-price-abbr {
   display: none;
 }
-.live-pill-sep {
+.mk-pill-sep {
   color: #475569;
 }
 .preview-group-label {
@@ -2340,7 +2340,7 @@ a.pulse-strip:hover .pulse-headline {
   line-height: 1;
 }
 @media (max-width: 1279px) {
-  .live-pill {
+  .mk-pill {
     position: static;
     display: flex;
     width: 100%;
@@ -2348,18 +2348,18 @@ a.pulse-strip:hover .pulse-headline {
   }
 }
 @media (max-width: 767px) {
-  .live-pill {
+  .mk-pill {
     height: 32px;
   }
-  .live-pill-price {
+  .mk-pill-price {
     display: none;
   }
-  .live-pill-price-abbr {
+  .mk-pill-price-abbr {
     display: inline;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .live-pill-dot::after,
+  .mk-pill-dot::after,
   .chip-live-dot::after {
     animation: none;
   }

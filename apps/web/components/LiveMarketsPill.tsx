@@ -38,21 +38,21 @@ export function LiveMarketsPill() {
   }, []);
 
   const seg = (s: MarketSummary | null, sym: string, href: string) => (
-    <Link href={href} className="live-pill-seg" aria-label={`${sym} live price — open in the Sandbox`}>
-      <span className="live-pill-sym">{sym}</span>{" "}
-      <span className="live-pill-price">{s ? formatPrice(s.lastPrice) : "…"}</span>
-      <span className="live-pill-price-abbr">{s ? abbrevPrice(s.lastPrice) : "…"}</span>
+    <Link href={href} className="mk-pill-seg" aria-label={`${sym} live price — open in the Sandbox`}>
+      <span className="mk-pill-sym">{sym}</span>{" "}
+      <span className="mk-pill-price">{s ? formatPrice(s.lastPrice) : "…"}</span>
+      <span className="mk-pill-price-abbr">{s ? abbrevPrice(s.lastPrice) : "…"}</span>
     </Link>
   );
 
   return (
-    <div className="live-pill" role="group" aria-label="Live market prices">
-      <Link href="/sandbox?dataset=btc-usd" className="live-pill-head" aria-label="Live markets — open Bitcoin in the Sandbox">
-        <span className="live-pill-dot" aria-hidden="true" />
-        <span className="live-pill-word">LIVE</span>
+    <div className="mk-pill" role="group" aria-label="Live market prices">
+      <Link href="/sandbox?dataset=btc-usd" className="mk-pill-head" aria-label="Live markets — open Bitcoin in the Sandbox">
+        <span className="mk-pill-dot" aria-hidden="true" />
+        <span className="mk-pill-word">LIVE</span>
       </Link>
       {seg(btc, "BTC", "/sandbox?dataset=btc-usd")}
-      <span className="live-pill-sep" aria-hidden="true">
+      <span className="mk-pill-sep" aria-hidden="true">
         ·
       </span>
       {seg(eth, "ETH", "/sandbox?dataset=eth-usd")}
