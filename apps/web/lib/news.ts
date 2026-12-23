@@ -52,6 +52,7 @@ function decodeEntities(s: string): string {
     .replace(/&#0?39;|&apos;/g, "'")
     .replace(/&#x27;/g, "'")
     .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/\s+/g, " ")
     .trim();
 }
