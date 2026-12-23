@@ -142,7 +142,7 @@
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: 18px;
   cursor: pointer;
 }
 .globalnav-backdrop {
@@ -1864,7 +1864,7 @@ a.ts-link:hover .ts-headline {
   height: 16px;
   border-radius: 50%;
   border: 1px solid var(--border-active);
-  background: var(--surface-elevated);
+  background: var(--bg-elevated);
   color: var(--text-secondary);
   font-family: var(--ff-mono);
   font-size: 10px;
@@ -1888,7 +1888,7 @@ a.ts-link:hover .ts-headline {
   left: 50%;
   transform: translateX(-50%);
   width: min(300px, 78vw);
-  background: var(--surface-elevated);
+  background: var(--bg-elevated);
   border: 1px solid var(--border-active);
   border-radius: var(--radius-card);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
@@ -2056,7 +2056,7 @@ a.ts-link:hover .ts-headline {
 /* Pill restyled 2026-12-23 for the unified GlobalNav: 168x30, search hint
    on the left, the "⌘K /" label kept verbatim as the key badge on the
    right (owner decision — no OS-detected label swap). Below 1024px the
-   pill gives way to a plain search icon button that opens the same
+   pill gives way to a boxed search icon button that opens the same
    palette; the keyboard shortcuts work at every width. */
 .cmdk-pill {
   display: inline-flex;
@@ -2104,15 +2104,15 @@ a.ts-link:hover .ts-headline {
   width: 36px;
   height: 36px;
   padding: 0;
-  background: transparent;
-  border: 1px solid transparent;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   cursor: pointer;
   flex: none;
 }
 .cmdk-search-btn:hover {
-  color: var(--text-primary);
+  border-color: var(--border-active);
 }
 @media (max-width: 1023px) {
   .cmdk-pill {
