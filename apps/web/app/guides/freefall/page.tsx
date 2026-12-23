@@ -1,43 +1,54 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrandMark } from "../../components/BrandMark";
-import { Footer } from "../../components/Footer";
-import { SponsorFeedCard } from "../../components/PartnerDispatch";
+import { Footer } from "../../../components/Footer";
+import { SponsorFeedCard } from "../../../components/PartnerDispatch";
 
 export const metadata: Metadata = {
   title: "Freefall Install Guide · Reveal Future Today",
   description:
     "How to download and install Freefall, the free open-source alternative to OpenAI Skydive — official download links only, requirements, first run, and the safety warnings to read first.",
-  alternates: { canonical: "/freefall" },
+  alternates: { canonical: "/guides/freefall" },
 };
 
 const RELEASES = "https://github.com/walidboulanouar/freefall/releases";
 const REPO = "https://github.com/walidboulanouar/freefall";
 
+
+const TECHARTICLE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: "Freefall: the free alternative to OpenAI Skydive — install guide",
+  url: "https://www.revealFutureToday.com/guides/freefall",
+  dateModified: "2026-12-23",
+  author: { "@type": "Organization", name: "Reveal Future Today" },
+  publisher: { "@type": "Organization", name: "Reveal Future Today" },
+};
+
+const BREADCRUMB_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.revealFutureToday.com/" },
+    { "@type": "ListItem", position: 2, name: "Guides", item: "https://www.revealFutureToday.com/guides" },
+    { "@type": "ListItem", position: 3, name: "Freefall Install Guide", item: "https://www.revealFutureToday.com/guides/freefall" },
+  ],
+};
+
 export default function FreefallGuidePage() {
   return (
     <div className="app">
-      <header className="app-header">
-        <div className="brand">
-          <BrandMark />
-          <span className="wordmark">REVEAL FUTURE TODAY</span>
-          <span className="brand-divider" aria-hidden="true" />
-          <span className="tagline">the future, shown in numbers</span>
-        </div>
-        <div className="header-right">
-          <span className="pill-sandbox">
-            <span className="pill-long">FREEFALL INSTALL GUIDE</span>
-            <span className="pill-short">GUIDE</span>
-          </span>
-          <Link className="hdr-btn" href="/">
-            Trend Sandbox
-          </Link>
-        </div>
-      </header>
-
-      <main className="guide">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(TECHARTICLE_JSON_LD) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_JSON_LD) }}
+      />
+      <main className="guide" id="main-content">
         <p className="guide-kicker">FREE · OPEN SOURCE · MIT LICENSE</p>
         <h1 className="guide-title">Freefall: the free alternative to OpenAI Skydive</h1>
+        <p className="guide-meta">Updated Dec 2026 · Tested on Freefall v0.3.0</p>
         <p className="guide-lede">
           Freefall is an open-source desktop agent by Walid Boulanouar — the project describes itself as
           &ldquo;The #1 open-source alternative to OpenAI Skydive. Talk, it clicks.&rdquo; You give it a voice or
@@ -245,6 +256,18 @@ export default function FreefallGuidePage() {
             This is an independent guide by Reveal Future Today. Freefall is a third-party open-source project by
             Walid Boulanouar; download it only from the official sources above.
           </p>
+        </section>
+
+        <section className="guide-tools" aria-label="Try the tools">
+          <h2>Try the tools</h2>
+          <div className="guide-tools-links">
+            <Link href="/can-i-run-it">
+              Can I Run It? — check whether an open-weight model fits your GPU →
+            </Link>
+            <Link href="/sandbox">
+              Trend Extrapolation Sandbox — fit a curve and project it forward →
+            </Link>
+          </div>
         </section>
       </main>
 

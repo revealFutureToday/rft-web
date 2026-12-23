@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SiteNav } from "../../components/SiteNav";
 import { SiteFooter } from "../../components/SiteFooter";
 import { PopulationFull } from "../../components/PopulationClock";
 
@@ -35,8 +34,7 @@ const MILESTONES = [
 export default function PopulationPage() {
   return (
     <div className="app">
-      <SiteNav />
-      <main className="guide pop-page">
+      <main className="guide pop-page" id="main-content">
         <p className="guide-kicker">LIVE · UN WPP 2024 MODEL</p>
         <h1 className="guide-title">World Population Clock</h1>
         <p className="guide-lede">

@@ -20,9 +20,10 @@ export async function SiteFooter() {
         </div>
         <nav className="sitefooter-links" aria-label="Utilities">
           <Link href="/sandbox">Sandbox</Link>
-          <Link href="/population">Population</Link>
           <Link href="/news">AI News</Link>
           <Link href="/can-i-run-it">Can I Run It?</Link>
+          <Link href="/population">Population</Link>
+          <Link href="/guides">Guides</Link>
         </nav>
         <a
           className="sitefooter-yt"

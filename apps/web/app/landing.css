@@ -1,34 +1,83 @@
-/* ---------- Site navbar (DESIGN-LANDING §1) ---------- */
-.sitenav-wrap {
+/* ---------- Global navbar (2026-12-23 unification, Gemini Rank 1) ----------
+   One bar for the whole site, rendered once from the root layout.
+   Owner overrides vs the Gemini spec: links are Sandbox · AI News ·
+   Can I Run It? only (Population stays footer-only), the palette pill
+   keeps its "⌘K /" label, and the inner width follows each page's
+   existing content container (1600px, 1440px >=1024px like the other
+   bands) instead of a new 1280px cap. The /sandbox variant is solid and
+   static — a shrink-0 sibling above the app's dvh column. */
+.globalnav-wrap {
   position: sticky;
   top: 0;
   z-index: 50;
 }
-.sitenav {
-  height: 56px;
-  background: rgba(7, 9, 15, 0.88);
+.globalnav-wrap-app {
+  position: relative;
+}
+.globalnav {
+  position: relative;
+  z-index: 2;
+  height: 48px;
+  background: rgba(7, 9, 15, 0.82);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
 }
-.sitenav-inner {
+.globalnav-wrap-app .globalnav {
+  background: var(--bg-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.globalnav-inner {
   max-width: 1600px;
   margin: 0 auto;
   height: 100%;
   padding: 0 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 24px;
 }
-.sitenav-brand {
+.globalnav-wrap-app .globalnav-inner {
+  max-width: none;
+}
+.globalnav-skip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.globalnav-skip:focus {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: auto;
+  height: auto;
+  clip: auto;
+  clip-path: none;
+  z-index: 60;
+  padding: 8px 12px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-active);
+  border-radius: 6px;
+  font-size: 13px;
+  text-decoration: none;
+}
+.globalnav-brand {
   display: flex;
   align-items: center;
   gap: 8px;
   text-decoration: none;
   min-width: 0;
+  flex: none;
 }
-.sitenav-brand-dot {
+.globalnav-brand:hover {
+  opacity: 0.9;
+}
+.globalnav-brand-dot {
   flex: none;
   width: 6px;
   height: 6px;
@@ -37,81 +86,69 @@
   box-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
   animation: pulse 2.4s ease-in-out infinite;
 }
-.sitenav-wordmark {
+.globalnav-wordmark {
   font-family: var(--ff-display);
   font-weight: 700;
-  font-size: 16px;
+  font-size: 15px;
   letter-spacing: -0.02em;
   color: var(--text-primary);
   white-space: nowrap;
 }
-.sitenav-items {
+.globalnav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-right: auto;
-  margin-left: 18px;
 }
-.sitenav-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+.globalnav-link {
   font-size: 13px;
   font-weight: 500;
+  line-height: 1;
   color: var(--text-secondary);
   text-decoration: none;
-  padding: 6px 12px;
-  border-radius: var(--radius-control);
-  transition: background 120ms ease, color 120ms ease;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
   white-space: nowrap;
+  transition:
+    background 120ms ease,
+    color 120ms ease;
 }
-.sitenav-item:hover {
-  background: var(--bg-elevated);
+.globalnav-link:hover {
   color: var(--text-primary);
 }
-.sitenav-item-pinned {
+.globalnav-link.is-active {
   background: var(--bg-elevated);
-  border: 1px solid var(--border-active);
+  border-color: var(--border-subtle);
   color: var(--text-primary);
 }
-.sitenav-trend {
-  color: var(--curve-linear);
-  filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.7));
-}
-.sitenav-dot {
+.globalnav-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  animation: pulse 2.4s ease-in-out infinite;
 }
-.sitenav-dot-green {
-  background: var(--curve-logistic);
-  box-shadow: 0 0 8px rgba(0, 255, 148, 0.7);
+.globalnav a:focus-visible,
+.globalnav button:focus-visible,
+.globalnav-drawer a:focus-visible {
+  outline: 2px solid rgba(241, 245, 249, 0.4);
+  outline-offset: 2px;
 }
-.sitenav-dot-cyan {
-  background: var(--curve-linear);
-  box-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
-}
-.sitenav-clock {
-  font-family: var(--ff-mono);
-  font-size: 12px;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.sitenav-menu-btn {
+.globalnav-menu-btn {
   display: none;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-control);
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
-.sitenav-drawer {
+.globalnav-backdrop {
+  display: none;
+}
+.globalnav-drawer {
   display: none;
 }
 
@@ -1114,9 +1151,6 @@ a.pulse-strip:hover .pulse-headline {
 
 /* ---------- Responsive (§6) ---------- */
 @media (max-width: 1023px) {
-  .sitenav-clock {
-    display: none;
-  }
   .hero {
     grid-template-columns: 1fr;
     align-items: start;
@@ -1126,65 +1160,54 @@ a.pulse-strip:hover .pulse-headline {
   }
 }
 @media (max-width: 767px) {
-  .sitenav {
+  .globalnav {
     height: 52px;
   }
-  .sitenav-inner {
+  .globalnav-inner {
     padding: 0 16px;
+    gap: 12px;
   }
-  .sitenav-wordmark {
-    font-size: 14px;
-  }
-  .sitenav-items {
+  .globalnav-links {
     display: none;
   }
-  .sitenav-menu-btn {
+  .globalnav-menu-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
-  .sitenav-drawer {
+  .globalnav-backdrop {
     display: block;
+    position: fixed;
+    inset: 52px 0 0 0;
+    z-index: 0;
+    background: rgba(4, 6, 12, 0.5);
+    border: none;
+    padding: 0;
+    cursor: default;
+  }
+  .globalnav-drawer {
+    display: block;
+    position: relative;
+    z-index: 1;
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-subtle);
-    padding: 12px 16px;
+    padding: 12px;
+    box-shadow: 0 24px 40px rgba(0, 0, 0, 0.45);
   }
-  .sitenav-drawer-row {
+  .globalnav-drawer-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 48px;
-    padding: 6px 4px;
-    text-decoration: none;
-    border-bottom: 1px solid var(--border-subtle);
-  }
-  .sitenav-drawer-row:last-child {
-    border-bottom: none;
-  }
-  .sitenav-drawer-text {
-    display: flex;
-    flex-direction: column;
-  }
-  .sitenav-drawer-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-primary);
-  }
-  .sitenav-drawer-desc {
-    font-size: 12px;
-    color: var(--text-secondary);
-  }
-  .sitenav-drawer-pill {
-    flex: none;
-    font-family: var(--ff-mono);
-    font-size: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 15px;
     font-weight: 500;
     color: var(--text-secondary);
+    text-decoration: none;
+  }
+  .globalnav-drawer-row.is-active {
     background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    padding: 2px 8px;
-    border-radius: 999px;
+    color: var(--text-primary);
   }
   .hero {
     padding: 20px 16px 24px;
@@ -1341,8 +1364,7 @@ a.pulse-strip:hover .pulse-headline {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sitenav-brand-dot,
-  .sitenav-dot,
+  .globalnav-brand-dot,
   .pulse-dot,
   .newscard-live-dot {
     animation: none !important;
@@ -1614,20 +1636,12 @@ a.ts-link:hover .ts-headline {
 
 /* ---------- Stage 1: desktop redesign (≥1024px only) ---------- */
 @media (min-width: 1024px) {
-  .sitenav {
-    height: 52px;
-  }
-  .sitenav-inner,
+  .globalnav-inner,
   .hero,
   .landing-main,
   .sitefooter-inner {
     max-width: 1440px;
   }
-  .sitenav-clock {
-    color: var(--curve-linear);
-    text-shadow: 0 0 8px rgba(0, 229, 255, 0.35);
-  }
-
   /* Band 1 — masthead + pulse switcher */
   .hero {
     grid-template-columns: minmax(0, 1fr);
@@ -1915,7 +1929,7 @@ a.ts-link:hover .ts-headline {
 
 /* Tabular numerals for every ticking / changing figure (audit catch-all). */
 .pop-big, .pop-full-value, .pop-matrix-num, .pop-session strong,
-.pulse-pop-value, .pulse-rate-badge, .ps-forecast-value, .sitenav-clock,
+.pulse-pop-value, .pulse-rate-badge, .ps-forecast-value,
 .runit-total, .runit-breakdown strong, .cir-kpi-value, .cir-verdict-line,
 .rft-kpi-value, .news-age, .preview-readout, .kpi-at, .pop-ratio-pcts {
   font-variant-numeric: tabular-nums;
@@ -2039,27 +2053,79 @@ a.ts-link:hover .ts-headline {
 }
 
 /* ---------- Stage 4 Phase C: command palette + featured badge ---------- */
+/* Pill restyled 2026-12-23 for the unified GlobalNav: 168x30, search hint
+   on the left, the "⌘K /" label kept verbatim as the key badge on the
+   right (owner decision — no OS-detected label swap). Below 1024px the
+   pill gives way to a plain search icon button that opens the same
+   palette; the keyboard shortcuts work at every width. */
 .cmdk-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 168px;
+  height: 30px;
+  padding: 0 8px 0 10px;
+  font-family: var(--ff-ui);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  cursor: pointer;
+  flex: none;
+  transition:
+    border-color 120ms ease,
+    background 120ms ease;
+}
+.cmdk-pill:hover {
+  border-color: var(--border-active);
+  background: var(--bg-elevated);
+}
+.cmdk-pill-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cmdk-pill-key {
   font-family: var(--ff-mono);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--text-secondary);
-  background: var(--surface-elevated);
-  border: 1px solid var(--border-active);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.cmdk-search-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 6px;
-  padding: 4px 8px;
+  color: var(--text-secondary);
   cursor: pointer;
   flex: none;
 }
-.cmdk-pill:hover {
-  color: var(--brand-cyan);
-  border-color: var(--brand-cyan);
+.cmdk-search-btn:hover {
+  color: var(--text-primary);
 }
 @media (max-width: 1023px) {
-  /* The ⌘K pill is desktop-only; the keyboard shortcut itself still works. */
   .cmdk-pill {
     display: none;
+  }
+  .cmdk-search-btn {
+    display: inline-flex;
+  }
+}
+@media (max-width: 767px) {
+  .cmdk-search-btn {
+    width: 44px;
+    height: 44px;
   }
 }
 .cmdk-backdrop {

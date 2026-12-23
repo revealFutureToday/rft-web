@@ -38,7 +38,7 @@ const PAGE_ITEMS: Item[] = [
   { kind: "page", label: "AI News", hint: "Tool", href: "/news" },
   { kind: "page", label: "Can I Run It?", hint: "Tool", href: "/can-i-run-it" },
   { kind: "page", label: "World Population Clock", hint: "Tool", href: "/population" },
-  { kind: "page", label: "Freefall Install Guide", hint: "Guide", href: "/freefall" },
+  { kind: "page", label: "Freefall Install Guide", hint: "Guide", href: "/guides/freefall" },
   { kind: "page", label: "Home", hint: "Page", href: "/" },
 ];
 
@@ -203,7 +203,25 @@ export function CommandPalette() {
         aria-label="Open command palette (Command K, Control K, or slash)"
         onClick={openPalette}
       >
-        ⌘K /
+        <span className="cmdk-pill-hint">
+          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2.2" />
+            <path d="M20 20 L16.5 16.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+          Search…
+        </span>
+        <span className="cmdk-pill-key">⌘K /</span>
+      </button>
+      <button
+        type="button"
+        className="cmdk-search-btn"
+        aria-label="Open command palette"
+        onClick={openPalette}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="M20 20 L16.5 16.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
       </button>
       {open && (
         <div

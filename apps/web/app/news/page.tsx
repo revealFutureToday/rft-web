@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SiteNav } from "../../components/SiteNav";
 import { SiteFooter } from "../../components/SiteFooter";
 import { NewsFeed } from "../../components/NewsFeed";
 import { getNews } from "../../lib/news";
@@ -31,8 +30,7 @@ export default async function NewsPage() {
   const items = await getNews(60);
   return (
     <div className="app">
-      <SiteNav />
-      <main className="guide news-page">
+      <main className="guide news-page" id="main-content">
         <p className="guide-kicker">LIVE · SYNC ~15 MIN · FREE SOURCES ONLY</p>
         <h1 className="guide-title">Live AI News</h1>
         <p className="guide-lede">

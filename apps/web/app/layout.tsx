@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { GlobalNav } from "../components/GlobalNav";
 import "@rft/ui/tokens.css";
 import "@rft/ui/components.css";
 import "./globals.css";
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${inter.variable} ${mono.variable}`}>
       <body>
+        <GlobalNav />
         {children}
         <Analytics />
         {UMAMI_WEBSITE_ID ? (

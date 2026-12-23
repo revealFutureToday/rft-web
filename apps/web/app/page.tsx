@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { fitAll, formatCompact, type FitResult, type ModelId } from "@rft/trend-math";
-import { SiteNav } from "../components/SiteNav";
 import { FeaturedBadge } from "../components/FeaturedBadge";
 import { SiteFooter } from "../components/SiteFooter";
 import { ShareRedirect } from "../components/ShareRedirect";
@@ -83,7 +82,6 @@ export default async function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }}
       />
       <ShareRedirect />
-      <SiteNav />
       <FeaturedBadge />
       <header className="hero">
         <div className="hero-left">
@@ -99,7 +97,7 @@ export default async function LandingPage() {
         </div>
       </header>
 
-      <main className="landing-main">
+      <main className="landing-main" id="main-content">
         <PulseSwitcher
           latest={
             latest

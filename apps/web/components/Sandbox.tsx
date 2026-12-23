@@ -205,10 +205,10 @@ export function Sandbox() {
   const curveTabIdx = MODEL_ORDER.indexOf(d.model);
 
   return (
-    <div className={`app${scrubbing ? " is-scrubbing" : ""}`} data-curve={d.model}>
+    <div className={`app app-sandbox${scrubbing ? " is-scrubbing" : ""}`} data-curve={d.model}>
       <Header onAbout={() => setAboutOpen(true)} onReset={onReset} />
 
-      <main className="shell">
+      <main className="shell" id="main-content">
         <aside className="rail" aria-label="Controls">
           {/* 1 — Dataset (mobile: lifted to the very top of the Sandbox via
               .sec-dataset order, so the picker is the first control a phone

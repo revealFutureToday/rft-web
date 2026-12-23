@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SiteNav } from "../../components/SiteNav";
 import { SiteFooter } from "../../components/SiteFooter";
 import { CanIRunIt } from "../../components/CanIRunIt";
 import "./can-i-run-it.css";
@@ -43,8 +42,7 @@ export default function CanIRunItPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBAPP_JSON_LD) }}
       />
-      <SiteNav />
-      <main className="guide cir-page">
+      <main className="guide cir-page" id="main-content">
         <p className="guide-kicker">LOCAL AI · VRAM CALCULATOR</p>
         <h1 className="guide-title">Can I Run It?</h1>
         <p className="guide-lede">
