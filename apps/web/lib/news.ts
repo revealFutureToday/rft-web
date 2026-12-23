@@ -14,6 +14,8 @@ export interface NewsItem {
   category: NewsCategory;
   /** epoch ms */
   publishedAt: number;
+  /** Short plain-text teaser from the source itself; "" when the source gives none. */
+  snippet: string;
 }
 
 const UA = { "user-agent": "RevealFutureToday/1.0 (+https://revealFutureToday.com)" };
@@ -54,6 +56,27 @@ function decodeEntities(s: string): string {
     .trim();
 }
 
+const SNIPPET_MAX = 160;
+
+/**
+ * Plain-text teaser from a source-provided description/summary: all HTML
+ * stripped (including entity-escaped markup), whitespace collapsed, cut at
+ * ~160 chars on a word boundary with an ellipsis. Never invents text —
+ * returns "" when the source provides nothing usable.
+ */
+export function makeSnippet(raw: string | null | undefined): string {
+  if (!raw) return "";
+  const text = decodeEntities(raw)
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text.length <= SNIPPET_MAX) return text;
+  const cut = text.slice(0, SNIPPET_MAX);
+  const lastSpace = cut.lastIndexOf(" ");
+  const base = lastSpace > SNIPPET_MAX * 0.6 ? cut.slice(0, lastSpace) : cut;
+  return `${base.trimEnd()}…`;
+}
+
 function tagText(block: string, tag: string): string | null {
   const m = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, "i"));
   return m ? decodeEntities(m[1]) : null;
@@ -85,7 +108,9 @@ export function parseFeed(xml: string, source: string, category: NewsCategory, l
       tagText(block, "pubDate") || tagText(block, "dc:date") || tagText(block, "published") || tagText(block, "updated");
     const publishedAt = dateRaw ? Date.parse(dateRaw) : NaN;
     if (!title || !url || !Number.isFinite(publishedAt)) continue;
-    items.push({ title, url, source, category, publishedAt });
+    const snippetRaw =
+      tagText(block, "description") || tagText(block, "summary") || tagText(block, "content") || null;
+    items.push({ title, url, source, category, publishedAt, snippet: makeSnippet(snippetRaw) });
   }
   return items;
 }
@@ -106,7 +131,7 @@ async function fromRss(src: (typeof RSS_SOURCES)[number]): Promise<NewsItem[]> {
 }
 
 interface HfPaper {
-  paper?: { id?: string; title?: string; publishedAt?: string };
+  paper?: { id?: string; title?: string; publishedAt?: string; summary?: string };
   publishedAt?: string;
   submittedOnDailyAt?: string;
 }
@@ -127,6 +152,7 @@ async function fromHfDailyPapers(): Promise<NewsItem[]> {
       source: "HF Daily Papers",
       category: "Papers",
       publishedAt,
+      snippet: makeSnippet(row.paper?.summary),
     });
   }
   return items;
@@ -137,6 +163,7 @@ interface HnHit {
   url?: string | null;
   objectID?: string;
   created_at_i?: number;
+  story_text?: string | null;
 }
 
 const HN_TERMS = /\b(ai|llm|gpt|claude|gemini|openai|anthropic|deepmind|mistral|model|agent|neural|machine learning|chatbot|robot)\b/i;
@@ -159,13 +186,102 @@ async function fromHackerNews(): Promise<NewsItem[]> {
         source: "Hacker News",
         category: "HN",
         publishedAt: (hit.created_at_i ?? 0) * 1000,
+        snippet: makeSnippet(hit.story_text),
       });
     }
   }
   return items;
 }
 
-/** Merged, deduped, newest-first feed. Never throws. */
+const CATEGORY_ORDER: NewsCategory[] = ["Labs", "Papers", "HN"];
+
+function isArxiv(item: NewsItem): boolean {
+  return item.source.startsWith("arXiv");
+}
+
+/** Round-robin a category's items across its sources, newest first within each source. */
+function interleaveSources(items: NewsItem[]): NewsItem[] {
+  const bySource = new Map<string, NewsItem[]>();
+  for (const item of items) {
+    const queue = bySource.get(item.source) ?? [];
+    queue.push(item);
+    bySource.set(item.source, queue);
+  }
+  const queues = [...bySource.values()];
+  const out: NewsItem[] = [];
+  let progressed = true;
+  while (progressed) {
+    progressed = false;
+    for (const queue of queues) {
+      const next = queue.shift();
+      if (next) {
+        out.push(next);
+        progressed = true;
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Balanced display order for the merged pool. Pure chronology lets the
+ * high-volume sources (HN, arXiv) flood the top, so instead: the single
+ * newest item stays first (hero), then items round-robin across categories
+ * (Labs → Papers → HN) and across sources within each category, newest first
+ * inside a source. Window caps keep the top rows mixed — first 7 rows hold
+ * at most 2 HN; first 40 rows at most 6 arXiv and 10 HN — and capped-out
+ * items are deferred to fill in afterwards, never dropped.
+ */
+export function balanceNews(items: NewsItem[]): NewsItem[] {
+  if (items.length === 0) return items;
+  const [head, ...rest] = items;
+  const byCategory = new Map<NewsCategory, NewsItem[]>();
+  for (const item of rest) {
+    const queue = byCategory.get(item.category) ?? [];
+    queue.push(item);
+    byCategory.set(item.category, queue);
+  }
+  const queues = CATEGORY_ORDER.map((c) => interleaveSources(byCategory.get(c) ?? []));
+  const sequence: NewsItem[] = [head];
+  let progressed = true;
+  while (progressed) {
+    progressed = false;
+    for (const queue of queues) {
+      const next = queue.shift();
+      if (next) {
+        sequence.push(next);
+        progressed = true;
+      }
+    }
+  }
+  const out: NewsItem[] = [];
+  const deferred: NewsItem[] = [];
+  let hnInFirst7 = 0;
+  let arxivInFirst40 = 0;
+  let hnInFirst40 = 0;
+  for (const item of sequence) {
+    const pos = out.length;
+    if (pos < 7 && item.category === "HN" && hnInFirst7 >= 2) {
+      deferred.push(item);
+      continue;
+    }
+    if (pos < 40 && isArxiv(item) && arxivInFirst40 >= 6) {
+      deferred.push(item);
+      continue;
+    }
+    if (pos < 40 && item.category === "HN" && hnInFirst40 >= 10) {
+      deferred.push(item);
+      continue;
+    }
+    out.push(item);
+    if (pos < 7 && item.category === "HN") hnInFirst7 += 1;
+    if (pos < 40 && isArxiv(item)) arxivInFirst40 += 1;
+    if (pos < 40 && item.category === "HN") hnInFirst40 += 1;
+  }
+  return [...out, ...deferred];
+}
+
+/** Merged, deduped, balanced feed. Never throws. */
 export async function getNews(limit = 60): Promise<NewsItem[]> {
   const jobs: Promise<NewsItem[]>[] = [
     ...RSS_SOURCES.map((s) => fromRss(s)),
@@ -185,7 +301,7 @@ export async function getNews(limit = 60): Promise<NewsItem[]> {
     }
   }
   merged.sort((a, b) => b.publishedAt - a.publishedAt);
-  return merged.slice(0, limit);
+  return balanceNews(merged).slice(0, limit);
 }
 
 export async function getNewsFeed(limit = 60): Promise<{ items: NewsItem[]; fetchedAt: number }> {
