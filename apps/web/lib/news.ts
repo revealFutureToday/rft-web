@@ -345,15 +345,16 @@ export async function getNews(limit = 60): Promise<NewsItem[]> {
     }
   }
   merged.sort((a, b) => b.publishedAt - a.publishedAt);
-  return balanceNews(merged).slice(0, limit);
+  // Stage 3 cross-link matches are attached here, in the data layer, so every
+  // consumer (landing card, /news, footer) sees the same pills.
+  return balanceNews(merged)
+    .slice(0, limit)
+    .map((item) => ({ ...item, ...matchNewsItem(item) }));
 }
 
 export async function getNewsFeed(limit = 60): Promise<{ items: NewsItem[]; fetchedAt: number }> {
   const items = await getNews(limit);
-  return {
-    items: items.map((item) => ({ ...item, ...matchNewsItem(item) })),
-    fetchedAt: Date.now(),
-  };
+  return { items, fetchedAt: Date.now() };
 }
 
 export function relativeTime(publishedAt: number, nowMs: number): string {
