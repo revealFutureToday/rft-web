@@ -1,0 +1,197 @@
+/* @rft/ui — neon terminal design tokens (DESIGN.md §2–3) */
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #07090f;
+  --bg-surface: #0d111c;
+  --bg-elevated: #141a29;
+  --border-subtle: #1e273b;
+  --border-active: #2e3b59;
+  --grid-line: #161e31;
+
+  /* Text */
+  --text-primary: #f1f5f9;
+  --text-secondary: #8b9bb4;
+  --text-muted: #52607a;
+
+  /* Semantic */
+  --semantic-warning: #ff6b00;
+  --semantic-warning-rgb: 255, 107, 0;
+  --semantic-error: #ff3b5c;
+  --semantic-error-rgb: 255, 59, 92;
+  --semantic-success: #00ff94;
+  --semantic-success-rgb: 0, 255, 148;
+
+  /* Curve colours — each model owns one neon everywhere */
+  --curve-linear: #00e5ff;
+  --curve-linear-rgb: 0, 229, 255;
+  --curve-exponential: #ff2e97;
+  --curve-exponential-rgb: 255, 46, 151;
+  --curve-logistic: #00ff94;
+  --curve-logistic-rgb: 0, 255, 148;
+  --curve-power: #ffb800;
+  --curve-power-rgb: 255, 184, 0;
+
+  /* Active neon (switched by [data-curve]) */
+  --active-neon: var(--curve-exponential);
+  --active-neon-rgb: var(--curve-exponential-rgb);
+
+  /* Brand mark */
+  --brand-mark: #00e5ff;
+
+  /* Radii */
+  --radius-panel: 8px;
+  --radius-control: 6px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-draw: 550ms;
+  --dur-morph: 280ms;
+
+  /* Typography — font-family names provided by the app via next/font variables */
+  --ff-display: var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif;
+  --ff-ui: var(--font-inter, "Inter"), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ff-mono: var(--font-jetbrains-mono, "JetBrains Mono"), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  color-scheme: dark;
+}
+
+/*
+ * Glow tokens derive from the active neon. Custom properties resolve var()
+ * where they are declared, so they are re-declared on every [data-curve] root
+ * to pick up that root's --active-neon-rgb.
+ */
+:root,
+[data-curve] {
+  --glow-line: drop-shadow(0 0 6px rgba(var(--active-neon-rgb), 0.65));
+  --glow-card: 0 0 16px rgba(var(--active-neon-rgb), 0.18), inset 0 0 12px rgba(var(--active-neon-rgb), 0.08);
+  --glow-thumb: 0 0 10px rgba(var(--active-neon-rgb), 0.8);
+}
+
+[data-curve="linear"] {
+  --active-neon: var(--curve-linear);
+  --active-neon-rgb: var(--curve-linear-rgb);
+}
+[data-curve="exponential"] {
+  --active-neon: var(--curve-exponential);
+  --active-neon-rgb: var(--curve-exponential-rgb);
+}
+[data-curve="logistic"] {
+  --active-neon: var(--curve-logistic);
+  --active-neon-rgb: var(--curve-logistic-rgb);
+}
+[data-curve="power"] {
+  --active-neon: var(--curve-power);
+  --active-neon-rgb: var(--curve-power-rgb);
+}
+
+/* ---------- Base resets ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--ff-ui);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(var(--active-neon-rgb), 0.85);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(var(--active-neon-rgb), 0.3);
+}
+
+/* ---------- Utilities ---------- */
+.rft-mono {
+  font-family: var(--ff-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.rft-num {
+  font-family: var(--ff-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.rft-display {
+  font-family: var(--ff-display);
+  font-weight: 700;
+}
+
+.rft-section-label {
+  font-family: var(--ff-ui);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.rft-glow-line {
+  filter: var(--glow-line);
+}
+
+.rft-glow-card {
+  box-shadow: var(--glow-card);
+}
+
+.rft-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--highlight-top);
+}
+
+.rft-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
