@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SiteNav } from "../components/SiteNav";
 import { SiteFooter } from "../components/SiteFooter";
 import { ShareRedirect } from "../components/ShareRedirect";
@@ -70,16 +69,8 @@ export default async function LandingPage() {
 
       <main className="landing-main">
         <div className="tele-row">
-          <section className="tele-card" id="ai-news-card" aria-label="Live AI News">
-            <div className="tele-card-head">
-              <h2 className="tele-card-title">
-                Live AI News <span className="sync-note">SYNC ~15M</span>
-              </h2>
-              <Link href="/news" className="tele-card-link">
-                Full Feed →
-              </Link>
-            </div>
-            <NewsFeed items={items} limit={7} />
+          <section className="tele-card tele-card-news" id="ai-news-card" aria-label="Live AI News">
+            <NewsFeed items={items} limit={7} card fetchedAt={fetchedAt} />
           </section>
           <PopulationCard />
         </div>
