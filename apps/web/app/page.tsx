@@ -5,6 +5,7 @@ import { ShareRedirect } from "../components/ShareRedirect";
 import { PopulationStrip, PopulationCard } from "../components/PopulationClock";
 import { NewsFeed } from "../components/NewsFeed";
 import { SandboxPreview } from "../components/SandboxPreview";
+import { CanIRunItPreview } from "../components/CanIRunItPreview";
 import { getNewsFeed, relativeTime } from "../lib/news";
 
 export const revalidate = 900;
@@ -76,6 +77,8 @@ export default async function LandingPage() {
         </div>
 
         <SandboxPreview />
+
+        <CanIRunItPreview />
       </main>
 
       <SiteFooter />
