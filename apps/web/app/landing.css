@@ -2400,3 +2400,25 @@ button.mk-pill-seg {
 .preview-live-age {
   color: #ff3b30;
 }
+
+/* Desktop strip: match the Sandbox card (left workbench column) width —
+   Ankit, 2026-12-23. The workbench grid is 1.15fr / 1fr with a 20px gap,
+   so the left column is (100% - 20px) * 1.15/2.15 of the same content box
+   the strip lives in; both start at the same left edge. Single row: the
+   copy line truncates with an ellipsis rather than wrapping, and the CTA
+   never shrinks. Mobile (<1024px) keeps the full-width strip above. */
+@media (min-width: 1024px) {
+  .partner-strip {
+    width: calc((100% - 20px) * 1.15 / 2.15);
+  }
+  .partner-strip > * {
+    flex: none;
+  }
+  .partner-strip .partner-strip-line {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .partner-strip .partner-strip-cta {
+    white-space: nowrap;
+  }
+}

@@ -44,7 +44,7 @@ export const AD_SLOT: AdSlotConfig = {
   domain: "resobyte.com",
   strip: {
     title: "Just Go Study",
-    line: "The study-alarm app that won't stop until you start. Pre-launch early access.",
+    line: "The alarm that won't stop until you start.",
     mobileLine: "The alarm that won't stop until you start.",
     ctaText: "Join Early Access",
     mobileCtaText: "Early Access ↗",
