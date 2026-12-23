@@ -1597,3 +1597,121 @@ a.pulse-strip:hover .pulse-headline {
     font-size: 21px;
   }
 }
+
+/* ---------- Stage 2 Phase A: methodology popovers, tabular audit, snapshot ---------- */
+.method {
+  position: relative;
+  display: inline-flex;
+  vertical-align: baseline;
+}
+.method-btn {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--border-active);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.method-btn:hover,
+.method-btn:focus-visible {
+  color: var(--brand-cyan);
+  border-color: var(--brand-cyan);
+  outline: none;
+}
+.method-pop {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(300px, 78vw);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  padding: 12px 14px;
+  z-index: 70;
+  text-align: left;
+  white-space: normal;
+}
+.method-pop-title {
+  display: block;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-cyan);
+  margin-bottom: 6px;
+}
+.method-pop-body {
+  display: block;
+  font-family: var(--ff-ui);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.method-pop-body p {
+  margin: 0 0 6px;
+}
+.method-pop-body p:last-child {
+  margin-bottom: 0;
+}
+/* Readouts sit in overflow-hidden plots; let their popover escape upward. */
+.preview-readout {
+  overflow: visible;
+}
+
+/* Tabular numerals for every ticking / changing figure (audit catch-all). */
+.pop-big, .pop-full-value, .pop-matrix-num, .pop-session strong,
+.pulse-pop-value, .pulse-rate-badge, .ps-forecast-value, .sitenav-clock,
+.runit-total, .runit-breakdown strong, .cir-kpi-value, .cir-verdict-line,
+.rft-kpi-value, .news-age, .preview-readout, .kpi-at, .pop-ratio-pcts {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Snapshot button row (preview card; the calculator page styles its own). */
+.runit-snap {
+  margin-top: 14px;
+}
+
+.cir-snap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.cir-snap-btn {
+  font-family: var(--ff-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #06121a;
+  background: var(--brand-cyan);
+  border: 1px solid var(--brand-cyan);
+  border-radius: var(--radius-control);
+  padding: 9px 16px;
+  cursor: pointer;
+}
+.cir-snap-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.cir-snap-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.cir-snap-note {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}

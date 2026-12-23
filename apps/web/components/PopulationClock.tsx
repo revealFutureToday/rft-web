@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { MethodPopover } from "./MethodPopover";
+
+const POP_METHOD = {
+  label: "How the population estimate is made",
+  title: "The UN WPP 2024 model",
+};
 import {
   BIRTHS_PER_SEC,
   DEATHS_PER_SEC,
@@ -147,7 +153,18 @@ export function PopulationCard() {
       <p className="pop-big">{fmt.format(Math.floor(s.total))}</p>
       <p className="pop-sub">
         +{NET_PER_SEC.toFixed(2)} people / second · {BIRTHS_PER_SEC.toFixed(2)} births −{" "}
-        {DEATHS_PER_SEC.toFixed(2)} deaths · UN WPP 2024 model
+        {DEATHS_PER_SEC.toFixed(2)} deaths · UN WPP 2024 model{" "}
+        <MethodPopover label={POP_METHOD.label} title={POP_METHOD.title}>
+          <p>
+            The UN publishes one projected world total per year (World Population Prospects 2024,
+            medium variant). This clock interpolates linearly between the 1 Jan 2026 anchor
+            (8,266,245,291) and 1 Jan 2027 (8,335,111,500).
+          </p>
+          <p>
+            Births (4.20/s) and deaths (2.02/s) are the UN&apos;s projected 2026 flows spread evenly —
+            a modelled estimate, not a live count. Source: UN DESA Population Division, WPP 2024.
+          </p>
+        </MethodPopover>
       </p>
       <Matrix now={now} interactive />
       <p className="pop-session">
@@ -169,7 +186,18 @@ export function PopulationFull() {
       <p className="pop-full-value">{fmt.format(Math.floor(s.total))}</p>
       <p className="pop-sub">
         +{NET_PER_SEC.toFixed(2)} people / second · {BIRTHS_PER_SEC.toFixed(2)} births −{" "}
-        {DEATHS_PER_SEC.toFixed(2)} deaths per second · UN WPP 2024 model
+        {DEATHS_PER_SEC.toFixed(2)} deaths per second · UN WPP 2024 model{" "}
+        <MethodPopover label={POP_METHOD.label} title={POP_METHOD.title}>
+          <p>
+            The UN publishes one projected world total per year (World Population Prospects 2024,
+            medium variant). This clock interpolates linearly between the 1 Jan 2026 anchor
+            (8,266,245,291) and 1 Jan 2027 (8,335,111,500).
+          </p>
+          <p>
+            Births (4.20/s) and deaths (2.02/s) are the UN&apos;s projected 2026 flows spread evenly —
+            a modelled estimate, not a live count. Source: UN DESA Population Division, WPP 2024.
+          </p>
+        </MethodPopover>
       </p>
       <Matrix now={now} />
     </div>

@@ -317,3 +317,39 @@
     transition: none !important;
   }
 }
+
+/* ---------- Stage 2 Phase A: saved rig + PNG snapshot ---------- */
+.cir-rig {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.cir-rig-btn {
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--brand-cyan);
+  background: rgba(0, 229, 255, 0.07);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  border-radius: var(--radius-control);
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.cir-rig-btn:hover {
+  background: rgba(0, 229, 255, 0.14);
+}
+.cir-rig-reset {
+  color: var(--text-secondary);
+  background: transparent;
+  border-color: var(--border-active);
+}
+.cir-rig-note {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  flex: 1 1 220px;
+}

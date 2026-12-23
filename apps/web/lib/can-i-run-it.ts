@@ -9,6 +9,8 @@
 
 export interface Gpu {
   id: string;
+  /** Clean URL slug for deep links (?gpu=rtx4060). */
+  slug: string;
   name: string;
   vendor: "NVIDIA" | "AMD" | "Apple";
   /** Total memory in GB (VRAM, or unified memory for Apple). */
@@ -21,6 +23,8 @@ export interface Gpu {
 
 export interface AiModel {
   id: string;
+  /** Clean URL slug for deep links (?model=llama31-8b). */
+  slug: string;
   name: string;
   /** Total parameters, billions. Weights always use this. */
   paramsB: number;
@@ -55,44 +59,44 @@ export const BANDWIDTH_EFFICIENCY = 0.72;
 
 export const GPUS: Gpu[] = [
   // NVIDIA — vendor spec pages (VRAM, bandwidth GB/s)
-  { id: "rtx-5090", name: "RTX 5090", vendor: "NVIDIA", memoryGB: 32, bandwidthGBs: 1792 },
-  { id: "rtx-5080", name: "RTX 5080", vendor: "NVIDIA", memoryGB: 16, bandwidthGBs: 960 },
-  { id: "rtx-5070-ti", name: "RTX 5070 Ti", vendor: "NVIDIA", memoryGB: 16, bandwidthGBs: 896 },
-  { id: "rtx-5070", name: "RTX 5070", vendor: "NVIDIA", memoryGB: 12, bandwidthGBs: 672 },
-  { id: "rtx-4090", name: "RTX 4090", vendor: "NVIDIA", memoryGB: 24, bandwidthGBs: 1008 },
-  { id: "rtx-4080", name: "RTX 4080", vendor: "NVIDIA", memoryGB: 16, bandwidthGBs: 717 },
-  { id: "rtx-4070-ti", name: "RTX 4070 Ti", vendor: "NVIDIA", memoryGB: 12, bandwidthGBs: 504 },
-  { id: "rtx-4070", name: "RTX 4070", vendor: "NVIDIA", memoryGB: 12, bandwidthGBs: 504 },
-  { id: "rtx-4060-ti-16", name: "RTX 4060 Ti 16GB", vendor: "NVIDIA", memoryGB: 16, bandwidthGBs: 288 },
-  { id: "rtx-4060", name: "RTX 4060", vendor: "NVIDIA", memoryGB: 8, bandwidthGBs: 272 },
-  { id: "rtx-3090", name: "RTX 3090", vendor: "NVIDIA", memoryGB: 24, bandwidthGBs: 936 },
-  { id: "rtx-3080", name: "RTX 3080 10GB", vendor: "NVIDIA", memoryGB: 10, bandwidthGBs: 760 },
-  { id: "rtx-3060-12", name: "RTX 3060 12GB", vendor: "NVIDIA", memoryGB: 12, bandwidthGBs: 360 },
+  { id: "rtx-5090", slug: "rtx5090", name: "RTX 5090", vendor: "NVIDIA", memoryGB: 32, bandwidthGBs: 1792 },
+  { id: "rtx-5080", slug: "rtx5080", name: "RTX 5080", vendor: "NVIDIA", memoryGB: 16, bandwidthGBs: 960 },
+  { id: "rtx-5070-ti", slug: "rtx5070ti", name: "RTX 5070 Ti", vendor: "NVIDIA", memoryGB: 16, bandwidthGBs: 896 },
+  { id: "rtx-5070", slug: "rtx5070", name: "RTX 5070", vendor: "NVIDIA", memoryGB: 12, bandwidthGBs: 672 },
+  { id: "rtx-4090", slug: "rtx4090", name: "RTX 4090", vendor: "NVIDIA", memoryGB: 24, bandwidthGBs: 1008 },
+  { id: "rtx-4080", slug: "rtx4080", name: "RTX 4080", vendor: "NVIDIA", memoryGB: 16, bandwidthGBs: 717 },
+  { id: "rtx-4070-ti", slug: "rtx4070ti", name: "RTX 4070 Ti", vendor: "NVIDIA", memoryGB: 12, bandwidthGBs: 504 },
+  { id: "rtx-4070", slug: "rtx4070", name: "RTX 4070", vendor: "NVIDIA", memoryGB: 12, bandwidthGBs: 504 },
+  { id: "rtx-4060-ti-16", slug: "rtx4060ti16", name: "RTX 4060 Ti 16GB", vendor: "NVIDIA", memoryGB: 16, bandwidthGBs: 288 },
+  { id: "rtx-4060", slug: "rtx4060", name: "RTX 4060", vendor: "NVIDIA", memoryGB: 8, bandwidthGBs: 272 },
+  { id: "rtx-3090", slug: "rtx3090", name: "RTX 3090", vendor: "NVIDIA", memoryGB: 24, bandwidthGBs: 936 },
+  { id: "rtx-3080", slug: "rtx3080", name: "RTX 3080 10GB", vendor: "NVIDIA", memoryGB: 10, bandwidthGBs: 760 },
+  { id: "rtx-3060-12", slug: "rtx306012", name: "RTX 3060 12GB", vendor: "NVIDIA", memoryGB: 12, bandwidthGBs: 360 },
   // AMD — vendor spec pages
-  { id: "rx-7900-xtx", name: "RX 7900 XTX", vendor: "AMD", memoryGB: 24, bandwidthGBs: 960 },
-  { id: "rx-7900-xt", name: "RX 7900 XT", vendor: "AMD", memoryGB: 20, bandwidthGBs: 800 },
-  { id: "rx-7800-xt", name: "RX 7800 XT", vendor: "AMD", memoryGB: 16, bandwidthGBs: 624 },
+  { id: "rx-7900-xtx", slug: "rx7900xtx", name: "RX 7900 XTX", vendor: "AMD", memoryGB: 24, bandwidthGBs: 960 },
+  { id: "rx-7900-xt", slug: "rx7900xt", name: "RX 7900 XT", vendor: "AMD", memoryGB: 20, bandwidthGBs: 800 },
+  { id: "rx-7800-xt", slug: "rx7800xt", name: "RX 7800 XT", vendor: "AMD", memoryGB: 16, bandwidthGBs: 624 },
   // Apple silicon — unified memory (bandwidth per Apple chip specs)
-  { id: "m1-16", name: "Apple M1", vendor: "Apple", memoryGB: 16, bandwidthGBs: 68, unified: true },
-  { id: "m2-16", name: "Apple M2", vendor: "Apple", memoryGB: 16, bandwidthGBs: 100, unified: true },
-  { id: "m2-24", name: "Apple M2", vendor: "Apple", memoryGB: 24, bandwidthGBs: 100, unified: true },
-  { id: "m3-24", name: "Apple M3", vendor: "Apple", memoryGB: 24, bandwidthGBs: 100, unified: true },
-  { id: "m3-pro-36", name: "Apple M3 Pro", vendor: "Apple", memoryGB: 36, bandwidthGBs: 150, unified: true },
-  { id: "m3-max-96", name: "Apple M3 Max", vendor: "Apple", memoryGB: 96, bandwidthGBs: 400, unified: true },
-  { id: "m4-32", name: "Apple M4", vendor: "Apple", memoryGB: 32, bandwidthGBs: 120, unified: true },
-  { id: "m4-pro-64", name: "Apple M4 Pro", vendor: "Apple", memoryGB: 64, bandwidthGBs: 273, unified: true },
-  { id: "m4-max-128", name: "Apple M4 Max", vendor: "Apple", memoryGB: 128, bandwidthGBs: 546, unified: true },
+  { id: "m1-16", slug: "m116", name: "Apple M1", vendor: "Apple", memoryGB: 16, bandwidthGBs: 68, unified: true },
+  { id: "m2-16", slug: "m216", name: "Apple M2", vendor: "Apple", memoryGB: 16, bandwidthGBs: 100, unified: true },
+  { id: "m2-24", slug: "m224", name: "Apple M2", vendor: "Apple", memoryGB: 24, bandwidthGBs: 100, unified: true },
+  { id: "m3-24", slug: "m324", name: "Apple M3", vendor: "Apple", memoryGB: 24, bandwidthGBs: 100, unified: true },
+  { id: "m3-pro-36", slug: "m3pro36", name: "Apple M3 Pro", vendor: "Apple", memoryGB: 36, bandwidthGBs: 150, unified: true },
+  { id: "m3-max-96", slug: "m3max96", name: "Apple M3 Max", vendor: "Apple", memoryGB: 96, bandwidthGBs: 400, unified: true },
+  { id: "m4-32", slug: "m432", name: "Apple M4", vendor: "Apple", memoryGB: 32, bandwidthGBs: 120, unified: true },
+  { id: "m4-pro-64", slug: "m4pro64", name: "Apple M4 Pro", vendor: "Apple", memoryGB: 64, bandwidthGBs: 273, unified: true },
+  { id: "m4-max-128", slug: "m4max128", name: "Apple M4 Max", vendor: "Apple", memoryGB: 128, bandwidthGBs: 546, unified: true },
 ];
 
 export const MODELS: AiModel[] = [
-  { id: "llama-3.1-8b", name: "Llama 3.1 8B", paramsB: 8.03, layers: 32, kvHeads: 8, headDim: 128 },
-  { id: "llama-3.3-70b", name: "Llama 3.3 70B", paramsB: 70.6, layers: 80, kvHeads: 8, headDim: 128 },
-  { id: "qwen2.5-7b", name: "Qwen2.5 7B", paramsB: 7.6, layers: 28, kvHeads: 4, headDim: 128 },
-  { id: "qwen2.5-14b", name: "Qwen2.5 14B", paramsB: 14.7, layers: 48, kvHeads: 8, headDim: 128 },
-  { id: "qwen2.5-32b", name: "Qwen2.5 32B", paramsB: 32.5, layers: 64, kvHeads: 8, headDim: 128 },
-  { id: "qwen2.5-72b", name: "Qwen2.5 72B", paramsB: 72.7, layers: 80, kvHeads: 8, headDim: 128 },
+  { id: "llama-3.1-8b", slug: "llama31-8b", name: "Llama 3.1 8B", paramsB: 8.03, layers: 32, kvHeads: 8, headDim: 128 },
+  { id: "llama-3.3-70b", slug: "llama33-70b", name: "Llama 3.3 70B", paramsB: 70.6, layers: 80, kvHeads: 8, headDim: 128 },
+  { id: "qwen2.5-7b", slug: "qwen25-7b", name: "Qwen2.5 7B", paramsB: 7.6, layers: 28, kvHeads: 4, headDim: 128 },
+  { id: "qwen2.5-14b", slug: "qwen25-14b", name: "Qwen2.5 14B", paramsB: 14.7, layers: 48, kvHeads: 8, headDim: 128 },
+  { id: "qwen2.5-32b", slug: "qwen25-32b", name: "Qwen2.5 32B", paramsB: 32.5, layers: 64, kvHeads: 8, headDim: 128 },
+  { id: "qwen2.5-72b", slug: "qwen25-72b", name: "Qwen2.5 72B", paramsB: 72.7, layers: 80, kvHeads: 8, headDim: 128 },
   {
-    id: "qwen3-30b-a3b",
+    id: "qwen3-30b-a3b", slug: "qwen3-30b-a3b",
     name: "Qwen3 30B-A3B (MoE)",
     paramsB: 30.5,
     activeParamsB: 3.3,
@@ -103,7 +107,7 @@ export const MODELS: AiModel[] = [
     note: "MoE: weights use all 30.5B parameters; speed uses the ~3.3B active per token.",
   },
   {
-    id: "deepseek-v3",
+    id: "deepseek-v3", slug: "deepseek-v3-671b",
     name: "DeepSeek V3 / R1 671B (MoE)",
     paramsB: 671,
     activeParamsB: 37,
@@ -118,7 +122,7 @@ export const MODELS: AiModel[] = [
     note: "MoE + MLA: weights use all 671B; speed uses 37B active. KV cache is DeepSeek's compressed latent (MLA), not standard per-head KV.",
   },
   {
-    id: "deepseek-distill-32b",
+    id: "deepseek-distill-32b", slug: "deepseek-distill-32b",
     name: "DeepSeek-R1-Distill-Qwen 32B",
     paramsB: 32.8,
     layers: 64,
@@ -127,7 +131,7 @@ export const MODELS: AiModel[] = [
     approx: true,
   },
   {
-    id: "gemma-3-27b",
+    id: "gemma-3-27b", slug: "gemma3-27b",
     name: "Gemma 3 27B",
     paramsB: 27.4,
     layers: 62,
@@ -137,7 +141,7 @@ export const MODELS: AiModel[] = [
     note: "KV figure is the full-attention upper bound; Gemma 3's sliding-window layers cache less in practice.",
   },
   {
-    id: "mistral-small-24b",
+    id: "mistral-small-24b", slug: "mistral-small-24b",
     name: "Mistral Small 24B",
     paramsB: 24,
     layers: 40,
@@ -145,9 +149,9 @@ export const MODELS: AiModel[] = [
     headDim: 128,
     approx: true,
   },
-  { id: "phi-4-14b", name: "Phi-4 14B", paramsB: 14.7, layers: 40, kvHeads: 10, headDim: 128, approx: true },
+  { id: "phi-4-14b", slug: "phi4-14b", name: "Phi-4 14B", paramsB: 14.7, layers: 40, kvHeads: 10, headDim: 128, approx: true },
   {
-    id: "gpt-oss-20b",
+    id: "gpt-oss-20b", slug: "gptoss-20b",
     name: "gpt-oss 20b (MoE)",
     paramsB: 21,
     activeParamsB: 3.6,
@@ -158,7 +162,7 @@ export const MODELS: AiModel[] = [
     note: "MoE: weights use all 21B parameters; speed uses the ~3.6B active per token.",
   },
   {
-    id: "gpt-oss-120b",
+    id: "gpt-oss-120b", slug: "gptoss-120b",
     name: "gpt-oss 120b (MoE)",
     paramsB: 117,
     activeParamsB: 5.1,
@@ -179,10 +183,10 @@ export const QUANTS: Quant[] = [
 ];
 
 export const CONTEXTS = [
-  { label: "4K", tokens: 4096 },
-  { label: "8K", tokens: 8192 },
-  { label: "32K", tokens: 32768 },
-  { label: "128K", tokens: 131072 },
+  { label: "4K", slug: "4k", tokens: 4096 },
+  { label: "8K", slug: "8k", tokens: 8192 },
+  { label: "32K", slug: "32k", tokens: 32768 },
+  { label: "128K", slug: "128k", tokens: 131072 },
 ] as const;
 
 /** Memory actually available to the model, GB. */
@@ -261,4 +265,25 @@ export function maxContextTokens(
   const room = usableGB(gpu) - fixed;
   if (room <= 0) return 0;
   return Math.floor((room * 1e9) / kvBytesPerToken(model));
+}
+
+/** Deep-link lookups (Stage 2 Phase A). Unknown slugs return undefined. */
+export function gpuBySlug(slug: string | null | undefined): Gpu | undefined {
+  if (!slug) return undefined;
+  return GPUS.find((g) => g.slug === slug);
+}
+
+export function modelBySlug(slug: string | null | undefined): AiModel | undefined {
+  if (!slug) return undefined;
+  return MODELS.find((m) => m.slug === slug);
+}
+
+export function quantBySlug(slug: string | null | undefined): Quant | undefined {
+  if (!slug) return undefined;
+  return QUANTS.find((q) => q.id === slug);
+}
+
+export function contextBySlug(slug: string | null | undefined): (typeof CONTEXTS)[number] | undefined {
+  if (!slug) return undefined;
+  return CONTEXTS.find((c) => c.slug === slug);
 }

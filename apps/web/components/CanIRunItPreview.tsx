@@ -1,8 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { GPUS, MODELS, QUANTS, fitFor, tokensPerSec } from "../lib/can-i-run-it";
+import { GPUS, MODELS, QUANTS, fitFor, maxContextTokens, tokensPerSec, type Gpu } from "../lib/can-i-run-it";
+import { loadRig } from "../lib/rig";
+import { copyOrDownloadVerdictPng } from "../lib/verdictPng";
+import { MethodPopover } from "./MethodPopover";
 
 const GPU_IDS = ["rtx-4060", "rtx-4090", "m2-16"] as const;
 const MODEL_IDS = ["llama-3.1-8b", "qwen2.5-32b", "gpt-oss-120b"] as const;
@@ -24,18 +27,53 @@ export function CanIRunItPreview() {
   const [modelId, setModelId] = useState<string>("llama-3.1-8b");
   const [quantId, setQuantId] = useState<string>("q4km");
   const [ctxTokens, setCtxTokens] = useState<number>(8192);
+  const [rigGpu, setRigGpu] = useState<Gpu | null>(null);
+  const [snapBusy, setSnapBusy] = useState(false);
+  const [snapNote, setSnapNote] = useState<string | null>(null);
+  const snapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  // Saved rig (Stage 2 Phase A): the preview defaults to the visitor's GPU.
+  useEffect(() => {
+    const rig = loadRig();
+    if (!rig) return;
+    if (rig.gpuId === "custom") {
+      // One-time hydration from localStorage — the canonical exception to
+      // set-state-in-effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setRigGpu({
+        id: "rig-custom",
+        slug: "custom",
+        name: "Your rig",
+        vendor: "NVIDIA",
+        memoryGB: rig.customMemoryGB ?? 16,
+        bandwidthGBs: rig.customBandwidthGBs ?? 500,
+        unified: rig.customUnified,
+      });
+      setGpuId("rig-custom");
+    } else {
+      const g = GPUS.find((x) => x.id === rig.gpuId);
+      if (g) {
+        setRigGpu(g);
+        setGpuId(g.id);
+      }
+    }
+    return () => clearTimeout(snapTimer.current);
+  }, []);
 
   const quant = QUANTS.find((q) => q.id === quantId) ?? QUANTS[3];
   const ctxLabel = CTX_LABEL[ctxTokens] ?? `${ctxTokens}`;
+  const chipIds: readonly string[] =
+    rigGpu && !(GPU_IDS as readonly string[]).includes(rigGpu.id) ? [...GPU_IDS, rigGpu.id] : GPU_IDS;
 
   const view = useMemo(() => {
-    const gpu = GPUS.find((g) => g.id === gpuId) ?? GPUS[0];
+    const gpu =
+      rigGpu && gpuId === rigGpu.id ? rigGpu : (GPUS.find((g) => g.id === gpuId) ?? GPUS[0]);
     const model = MODELS.find((m) => m.id === modelId) ?? MODELS[0];
     const fit = fitFor(model, quant, ctxTokens, gpu);
     const tps = tokensPerSec(model, quant, gpu.bandwidthGBs);
     return { gpu, model, fit, tps };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gpuId, modelId, quantId, ctxTokens]);
+  }, [gpuId, modelId, quantId, ctxTokens, rigGpu]);
 
   const { gpu, model, fit, tps } = view;
   const pct = (x: number) => Math.min(100, Math.max(0, (x / fit.usable) * 100));
@@ -47,6 +85,34 @@ export function CanIRunItPreview() {
   const cycleCtx = () => {
     const i = CTX_CYCLE.indexOf(ctxTokens as (typeof CTX_CYCLE)[number]);
     setCtxTokens(CTX_CYCLE[(i + 1) % CTX_CYCLE.length]);
+  };
+
+  const onSnap = async () => {
+    if (snapBusy) return;
+    setSnapBusy(true);
+    const maxCtx = maxContextTokens(model, quant, gpu);
+    try {
+      const result = await copyOrDownloadVerdictPng({
+        gpuName: gpu.name,
+        gpuSpec: `${fmtGB(gpu.memoryGB)} GB · ${gpu.bandwidthGBs.toLocaleString()} GB/s bandwidth · ${fmtGB(fit.usable)} GB usable`,
+        modelName: model.name,
+        quantName: quant.name,
+        ctxLabel,
+        fit,
+        tps,
+        maxCtxText: maxCtx > 0 ? `~${(maxCtx / 1024).toFixed(1)}K` : "—",
+      });
+      setSnapNote(
+        result === "copied"
+          ? "Snapshot copied — paste it anywhere."
+          : "Snapshot downloaded as a PNG (this browser can't copy images to the clipboard).",
+      );
+    } catch {
+      setSnapNote("Snapshot failed in this browser — sorry.");
+    }
+    setSnapBusy(false);
+    clearTimeout(snapTimer.current);
+    snapTimer.current = setTimeout(() => setSnapNote(null), 3200);
   };
 
   return (
@@ -61,9 +127,10 @@ export function CanIRunItPreview() {
           </p>
           <p className="runit-group-label">GPU</p>
           <div className="preview-chips" role="tablist" aria-label="GPU presets">
-            {GPU_IDS.map((id) => {
-              const g = GPUS.find((x) => x.id === id);
+            {chipIds.map((id) => {
+              const g = rigGpu && id === rigGpu.id ? rigGpu : GPUS.find((x) => x.id === id);
               if (!g) return null;
+              const isRig = rigGpu !== null && id === rigGpu.id;
               return (
                 <button
                   key={id}
@@ -73,7 +140,8 @@ export function CanIRunItPreview() {
                   className={`preview-chip${gpuId === id ? " is-active" : ""}`}
                   onClick={() => setGpuId(id)}
                 >
-                  {g.name} · {g.memoryGB}GB
+                  {g.id === "rig-custom" ? "Your rig" : `${g.name} · ${g.memoryGB}GB`}
+                  {isRig && g.id !== "rig-custom" ? " · your rig" : ""}
                 </button>
               );
             })}
@@ -142,7 +210,20 @@ export function CanIRunItPreview() {
               <strong>{fmtGB(fit.overhead)} GB</strong>
             </li>
             <li>
-              <span>Est. speed</span>
+              <span>
+                Est. speed{" "}
+                <MethodPopover label="How the speed estimate is calculated" title="The tok/s estimate">
+                  <p>
+                    Single-user decoding is memory-bandwidth bound — every token reads the active weights
+                    once — so estimated tok/s = (bandwidth × 0.72 efficiency) ÷ active weight bytes. MoE
+                    models use their active parameter count, dense models their total.
+                  </p>
+                  <p>
+                    This is a bandwidth-model estimate, not a measured benchmark. Specs: NVIDIA, AMD and
+                    Apple published figures.
+                  </p>
+                </MethodPopover>
+              </span>
               <strong>~{Math.round(tps)} tok/s</strong>
             </li>
           </ul>
@@ -150,6 +231,16 @@ export function CanIRunItPreview() {
             {gpu.name}: {fmtGB(gpu.memoryGB)} GB · {gpu.bandwidthGBs} GB/s · tokens/sec is a bandwidth-model
             estimate, not a benchmark
           </p>
+          <div className="cir-snap runit-snap">
+            <button type="button" className="cir-snap-btn" onClick={onSnap} disabled={snapBusy}>
+              {snapBusy ? "Rendering…" : "Copy PNG snapshot"}
+            </button>
+            {snapNote && (
+              <span className="cir-snap-note" role="status">
+                {snapNote}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </section>

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { fitAll, formatCompact, MODEL_IDS, type FitResult, type ModelId } from "@rft/trend-math";
 import { getDataset } from "../lib/datasets";
+import { MethodPopover } from "./MethodPopover";
 
 const PRESET_IDS = ["solar", "ai-compute", "us-ev"] as const;
 
@@ -174,7 +175,16 @@ export function SandboxPreview() {
             {multiple !== null && Number.isFinite(multiple) && multiple > 0
               ? ` · ${multiple.toFixed(1)}× vs ${view.lastX}`
               : ""}
-            {` · R² ${focus.r2.toFixed(3)}`}
+            {` · R² ${focus.r2.toFixed(3)}`}{" "}
+            <MethodPopover label="What the R² figure means" title="R² — fit quality">
+              <p>
+                R² is the coefficient of determination of the curve fit against the historical points,
+                computed in original value space: 1.000 is a perfect fit. Linear, exponential and
+                power-law models are fitted by least squares in log space; the logistic fit is a bounded
+                grid search.
+              </p>
+              <p>The headline figure is the focus model&apos;s projection. Source data: {ds.source}.</p>
+            </MethodPopover>
           </div>
           <svg
             viewBox={`0 0 ${W} ${H}`}

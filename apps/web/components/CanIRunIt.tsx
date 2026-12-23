@@ -1,17 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CONTEXTS,
   GPUS,
   MODELS,
   QUANTS,
+  contextBySlug,
   fitFor,
+  gpuBySlug,
   maxContextTokens,
+  modelBySlug,
+  quantBySlug,
   tokensPerSec,
   usableGB,
   type Gpu,
 } from "../lib/can-i-run-it";
+import { clearRig, loadRig, saveRig, type Rig } from "../lib/rig";
+import { copyOrDownloadVerdictPng } from "../lib/verdictPng";
+import { MethodPopover } from "./MethodPopover";
 
 const CUSTOM_ID = "custom";
 
@@ -42,6 +49,90 @@ export function CanIRunIt() {
   const [quantId, setQuantId] = useState<string>("q4km");
   const [ctxTokens, setCtxTokens] = useState<number>(8192);
   const [webgpu, setWebgpu] = useState<string>("Checking this device for WebGPU…");
+  const [hydrated, setHydrated] = useState(false);
+  const [savedRig, setSavedRig] = useState<Rig | null>(null);
+  const [snapBusy, setSnapBusy] = useState(false);
+  const [snapNote, setSnapNote] = useState<string | null>(null);
+  const snapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  // Deep links first (Stage 2 Phase A): ?gpu=&model=&quant=&ctx= win over
+  // the saved rig; the rig wins over the defaults. Invalid values are
+  // ignored silently.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    let usedParams = false;
+    const g = gpuBySlug(params.get("gpu"));
+    if (g) {
+      // One-time hydration from external state (URL + localStorage) — the
+      // canonical exception to set-state-in-effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setGpuId(g.id);
+      usedParams = true;
+    } else if (params.get("gpu") === "custom") {
+      const mem = Number(params.get("mem"));
+      const bw = Number(params.get("bw"));
+      if (Number.isFinite(mem) && mem > 0 && Number.isFinite(bw) && bw > 0) {
+        setGpuId(CUSTOM_ID);
+        setCustomMemory(mem);
+        setCustomBandwidth(bw);
+        setCustomUnified(params.get("unified") === "1");
+        usedParams = true;
+      }
+    }
+    const m = modelBySlug(params.get("model"));
+    if (m) {
+      setModelId(m.id);
+      usedParams = true;
+    }
+    const q = quantBySlug(params.get("quant"));
+    if (q) {
+      setQuantId(q.id);
+      usedParams = true;
+    }
+    const c = contextBySlug(params.get("ctx"));
+    if (c) {
+      setCtxTokens(c.tokens);
+      usedParams = true;
+    }
+    const rig = loadRig();
+    setSavedRig(rig);
+    if (!usedParams && rig) {
+      if (rig.gpuId === CUSTOM_ID) {
+        setGpuId(CUSTOM_ID);
+        setCustomMemory(rig.customMemoryGB ?? 16);
+        setCustomBandwidth(rig.customBandwidthGBs ?? 500);
+        setCustomUnified(rig.customUnified ?? false);
+      } else {
+        setGpuId(rig.gpuId);
+      }
+    }
+    setHydrated(true);
+    return () => clearTimeout(snapTimer.current);
+  }, []);
+
+  // Keep the URL in sync with the controls so every verdict is linkable.
+  useEffect(() => {
+    if (!hydrated) return;
+    const p = new URLSearchParams();
+    if (gpuId === CUSTOM_ID) {
+      p.set("gpu", "custom");
+      p.set("mem", String(customMemory));
+      p.set("bw", String(customBandwidth));
+      if (customUnified) p.set("unified", "1");
+    } else {
+      const g = GPUS.find((x) => x.id === gpuId);
+      if (g) p.set("gpu", g.slug);
+    }
+    const m = MODELS.find((x) => x.id === modelId);
+    if (m) p.set("model", m.slug);
+    p.set("quant", quantId);
+    const c = CONTEXTS.find((x) => x.tokens === ctxTokens);
+    if (c) p.set("ctx", c.slug);
+    const next = `${window.location.pathname}?${p.toString()}`;
+    if (next !== `${window.location.pathname}${window.location.search}`) {
+      window.history.replaceState(null, "", next);
+    }
+  }, [hydrated, gpuId, modelId, quantId, ctxTokens, customMemory, customBandwidth, customUnified]);
 
   useEffect(() => {
     let live = true;
@@ -70,6 +161,7 @@ export function CanIRunIt() {
     if (gpuId === CUSTOM_ID) {
       return {
         id: CUSTOM_ID,
+        slug: "custom",
         name: "Custom",
         vendor: "NVIDIA",
         memoryGB: Math.max(1, customMemory || 1),
@@ -99,6 +191,58 @@ export function CanIRunIt() {
       : fit.verdict === "tight"
         ? `${quant.name} fits at ${ctxLabel} context, but with only ${fmtGB(fit.headroom)} GB to spare — ~${Math.round(tps)} tok/s estimated.`
         : `${quant.name} won't fit at ${ctxLabel} context — it needs ${fmtGB(fit.total)} GB of the ${fmtGB(fit.usable)} GB usable. Max context at this quant: ${maxCtx > 0 ? `~${fmtCtx(maxCtx)} tokens` : "none — the weights alone don't fit"}.`;
+
+  const rigLabel = savedRig
+    ? savedRig.gpuId === CUSTOM_ID
+      ? `Custom ${savedRig.customMemoryGB ?? "?"} GB`
+      : (GPUS.find((g) => g.id === savedRig.gpuId)?.name ?? savedRig.gpuId)
+    : null;
+
+  const onSaveRig = () => {
+    const rig: Rig =
+      gpuId === CUSTOM_ID
+        ? {
+            gpuId: CUSTOM_ID,
+            customMemoryGB: customMemory,
+            customBandwidthGBs: customBandwidth,
+            customUnified,
+          }
+        : { gpuId };
+    saveRig(rig);
+    setSavedRig(rig);
+  };
+
+  const onResetRig = () => {
+    clearRig();
+    setSavedRig(null);
+  };
+
+  const onSnap = async () => {
+    if (snapBusy) return;
+    setSnapBusy(true);
+    try {
+      const result = await copyOrDownloadVerdictPng({
+        gpuName: gpuId === CUSTOM_ID ? `Custom ${fmtGB(gpu.memoryGB)} GB` : gpu.name,
+        gpuSpec: `${fmtGB(gpu.memoryGB)} GB · ${gpu.bandwidthGBs.toLocaleString()} GB/s bandwidth · ${fmtGB(fit.usable)} GB usable`,
+        modelName: model.name,
+        quantName: quant.name,
+        ctxLabel,
+        fit,
+        tps,
+        maxCtxText: maxCtx > 0 ? `~${fmtCtx(maxCtx)}` : "—",
+      });
+      setSnapNote(
+        result === "copied"
+          ? "Snapshot copied — paste it anywhere."
+          : "Snapshot downloaded as a PNG (this browser can't copy images to the clipboard).",
+      );
+    } catch {
+      setSnapNote("Snapshot failed in this browser — sorry.");
+    }
+    setSnapBusy(false);
+    clearTimeout(snapTimer.current);
+    snapTimer.current = setTimeout(() => setSnapNote(null), 3200);
+  };
 
   const vendors = ["NVIDIA", "AMD", "Apple"] as const;
 
@@ -180,6 +324,22 @@ export function CanIRunIt() {
         </p>
         {model.note && <p className="cir-spec">{model.note}</p>}
 
+        <div className="cir-rig">
+          <button type="button" className="cir-rig-btn" onClick={onSaveRig}>
+            Set as my rig
+          </button>
+          {savedRig && (
+            <button type="button" className="cir-rig-btn cir-rig-reset" onClick={onResetRig}>
+              Reset
+            </button>
+          )}
+          <span className="cir-rig-note">
+            {savedRig
+              ? `Saved rig: ${rigLabel} — this calculator and the homepage preview default to it.`
+              : "Save your GPU and this calculator — and the homepage preview — will default to it on your next visit."}
+          </span>
+        </div>
+
         <div className="cir-controls">
           <div className="cir-field">
             <span className="cir-label">Quant (for the headline verdict)</span>
@@ -217,6 +377,16 @@ export function CanIRunIt() {
       <section className={`cir-verdict cir-verdict-${fit.verdict}`} aria-live="polite">
         <p className="cir-verdict-word">{VERDICT_LABEL[fit.verdict]}</p>
         <p className="cir-verdict-line">{verdictSentence}</p>
+        <div className="cir-snap">
+          <button type="button" className="cir-snap-btn" onClick={onSnap} disabled={snapBusy}>
+            {snapBusy ? "Rendering…" : "Copy PNG snapshot"}
+          </button>
+          {snapNote && (
+            <span className="cir-snap-note" role="status">
+              {snapNote}
+            </span>
+          )}
+        </div>
         <div className="cir-kpis">
           <div className="cir-kpi">
             <span className="cir-kpi-label">Total needed</span>
@@ -238,7 +408,20 @@ export function CanIRunIt() {
             </span>
           </div>
           <div className="cir-kpi">
-            <span className="cir-kpi-label">Est. speed</span>
+            <span className="cir-kpi-label">
+              Est. speed{" "}
+              <MethodPopover label="How the speed estimate is calculated" title="The tok/s estimate">
+                <p>
+                  Single-user decoding is memory-bandwidth bound — every token reads the active weights
+                  once — so estimated tok/s = (bandwidth × 0.72 efficiency) ÷ active weight bytes. MoE
+                  models use their active parameter count, dense models their total.
+                </p>
+                <p>
+                  This is a bandwidth-model estimate, not a measured benchmark. Specs: NVIDIA, AMD and
+                  Apple published figures.
+                </p>
+              </MethodPopover>
+            </span>
             <span className="cir-kpi-value">
               ~{Math.round(tps)} <small>tok/s</small>
             </span>
