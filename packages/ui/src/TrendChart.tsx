@@ -249,7 +249,7 @@ export function TrendChart({
           <>
             <rect x={model.lastXpx} y={plot.y} width={Math.max(0, plotRight - model.lastXpx)} height={plot.h} className="rft-proj-tint" />
             <text x={model.lastXpx + 10} y={plot.y + 14} className="rft-proj-note">
-              {projectionNote}
+              {narrow && projectionNote.length > 28 ? "EXTRAPOLATION · NOT A FORECAST" : projectionNote}
             </text>
           </>
         )}

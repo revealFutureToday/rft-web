@@ -107,12 +107,14 @@ export async function fetchMarketSummary(id: string): Promise<MarketSummary> {
   return (await res.json()) as MarketSummary;
 }
 
-/** Fractional-year x → UTC Date. Inverse of the server's encoding. */
+/** Fractional-year x → UTC Date. Inverse of the server's encoding.
+ *  +1s epsilon: exact-midnight points (daily closes) can land a hair before
+ *  midnight in floating point and would otherwise read as the previous day. */
 export function xToDate(x: number): Date {
   const year = Math.floor(x);
   const start = Date.UTC(year, 0, 1);
   const end = Date.UTC(year + 1, 0, 1);
-  return new Date(start + (x - year) * (end - start));
+  return new Date(start + (x - year) * (end - start) + 1000);
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
