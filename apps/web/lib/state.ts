@@ -37,6 +37,8 @@ export function initialState(): ViewState {
 
 export type Action =
   | { type: "selectDataset"; id: string }
+  | { type: "loadMarket"; id: string; points: Point[]; text: string }
+  | { type: "updateMarket"; id: string; points: Point[] }
   | { type: "editText"; text: string }
   | { type: "setModel"; model: ModelId }
   | { type: "setHorizonOffset"; offset: number }
@@ -61,6 +63,22 @@ export function reducer(state: ViewState, action: Action): ViewState {
         logScale: false,
       };
     }
+    case "loadMarket":
+      // Live-market series arrive from /api/markets (not the static catalogue).
+      return {
+        ...state,
+        datasetId: action.id,
+        text: action.text,
+        points: action.points,
+        revision: state.revision + 1,
+        horizonOffset: DEFAULT_HORIZON,
+        logScale: false,
+      };
+    case "updateMarket":
+      // 60s poll refresh — same series, new points; no revision bump, so the
+      // chart morphs to the new tail instead of replaying its draw-in.
+      if (state.datasetId !== action.id) return state;
+      return { ...state, points: action.points };
     case "editText": {
       const parsed = parseSeries(action.text);
       const preset = getDataset(state.datasetId);

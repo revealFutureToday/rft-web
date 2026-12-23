@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { fitAll, formatCompact, MODEL_IDS, type FitResult, type ModelId } from "@rft/trend-math";
 import { getDataset } from "../lib/datasets";
+import { MARKET_DATASETS } from "../lib/markets";
+import { LiveMarketsPill } from "./LiveMarketsPill";
 import { MethodPopover } from "./MethodPopover";
 
 const PRESET_IDS = ["solar", "ai-compute", "us-ev"] as const;
@@ -133,10 +135,27 @@ export function SandboxPreview() {
         <div className="preview-left">
           <span className="preview-pill">INTERACTIVE ENGINE</span>
           <h2 className="preview-title">Trend Extrapolation Sandbox</h2>
+          <LiveMarketsPill />
           <p className="preview-copy">
             &ldquo;What if this continues?&rdquo; Fit linear, exponential, S-curve, and power-law models to real
             datasets and project them forward.
           </p>
+          <div className="preview-group-label">Markets</div>
+          <div className="preview-chips" aria-label="Live market datasets">
+            {MARKET_DATASETS.map((m) => (
+              <Link key={m.id} href={`/sandbox?dataset=${m.id}`} className="preview-chip preview-chip-market">
+                {m.kind === "live" ? (
+                  <span className="chip-live-dot" aria-hidden="true" />
+                ) : (
+                  <span className="chip-daily-ring" aria-hidden="true">
+                    ◷
+                  </span>
+                )}{" "}
+                {m.chipLabel}
+              </Link>
+            ))}
+          </div>
+          <div className="preview-group-label">Historical</div>
           <div className="preview-chips" role="tablist" aria-label="Dataset presets">
             {PRESET_IDS.map((id) => {
               const d = getDataset(id);

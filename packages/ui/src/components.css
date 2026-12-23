@@ -656,6 +656,82 @@
   }
 }
 
+/* ================= Live markets chart marks ================= */
+.rft-actual-line {
+  fill: none;
+  stroke: #e2e8f0;
+  stroke-width: 1.5;
+  opacity: 0.85;
+  transition: d 250ms linear;
+}
+.rft-tail-line {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: d 250ms linear;
+}
+.rft-beacon-live {
+  fill: #ff3b30;
+  filter: drop-shadow(0 0 6px rgba(255, 59, 48, 0.6));
+}
+.rft-beacon-halo {
+  fill: none;
+  stroke: #ff3b30;
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rft-beacon-ring 2.2s ease-out infinite;
+}
+@keyframes rft-beacon-ring {
+  from {
+    transform: scale(0.5);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.rft-beacon-static {
+  fill: #e2e8f0;
+}
+.rft-price-badge text {
+  font-family: var(--ff-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 600;
+}
+.rft-price-badge-live rect {
+  fill: #ff3b30;
+}
+.rft-price-badge-live text {
+  fill: #ffffff;
+}
+.rft-price-badge-daily rect {
+  fill: #1e273b;
+  stroke: #475569;
+  stroke-width: 1;
+}
+.rft-price-badge-daily text {
+  fill: #e2e8f0;
+}
+.rft-split-pill {
+  fill: #1e273b;
+}
+.rft-split-pill-text {
+  fill: #f1f5f9;
+}
+.rft-proj-tint {
+  fill: rgba(255, 255, 255, 0.015);
+}
+.rft-proj-note {
+  font-family: var(--ff-sans, Inter, sans-serif);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  fill: #475569;
+}
+
 /* ================= Reduced motion ================= */
 @media (prefers-reduced-motion: reduce) {
   .rft-line,
@@ -669,6 +745,9 @@
   .rft-curve-card,
   .rft-warning-wrap,
   .rft-toggle-thumb,
+  .rft-actual-line,
+  .rft-tail-line,
+  .rft-beacon-halo,
   .rft-modal[open] {
     animation: none !important;
     transition: none !important;

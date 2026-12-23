@@ -21,6 +21,26 @@ export interface TrendChartProps {
   unit?: string;
   ariaLabel?: string;
   className?: string;
+  /** Override x labels (axis + tooltip), e.g. dates for market series. */
+  xFormat?: (x: number) => string;
+  /** Label for the last-actual split rule (default "LAST ACTUAL"), e.g. "NOW" / "LAST CLOSE". */
+  splitLabel?: string;
+  /** Tooltip label for the fitted/projected row (default "Fitted"/"Projected"), e.g. "Model fit". */
+  fitLabel?: string;
+  /** In-plot note at the top of the projected zone, e.g. "CURVE EXTRAPOLATION · NOT A FORECAST". */
+  projectionNote?: string;
+  /**
+   * Actual-data overlay for market series: draws the raw history as an
+   * off-white line (replacing the dots), an optional intraday tail in white,
+   * a beacon at the latest point, and a last-price Y-axis pin badge.
+   */
+  actualLine?: {
+    tail: readonly Point[];
+    beacon: "live" | "static" | null;
+    priceY?: number;
+    priceLabel?: string;
+    priceTone?: "live" | "daily";
+  };
 }
 
 const FALLBACK = { w: 800, h: 420 };
@@ -38,6 +58,11 @@ export function TrendChart({
   unit,
   ariaLabel,
   className,
+  xFormat,
+  splitLabel,
+  fitLabel,
+  projectionNote,
+  actualLine,
 }: TrendChartProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(FALLBACK);
@@ -76,9 +101,14 @@ export function TrendChart({
         compareAll,
         width: size.w,
         height: size.h,
-        padding: narrow ? { left: 46, right: 14, top: 18, bottom: 26 } : undefined,
+        padding: actualLine
+          ? { left: narrow ? 68 : 80, right: 14, top: 18, bottom: 26 }
+          : narrow
+            ? { left: 46, right: 14, top: 18, bottom: 26 }
+            : undefined,
+        xFormat,
       }),
-    [points, fits, activeModel, targetX, showBand, logScale, compareAll, size.w, size.h, narrow],
+    [points, fits, activeModel, targetX, showBand, logScale, compareAll, size.w, size.h, narrow, xFormat, actualLine],
   );
 
   const { plot, activeFit } = model;
@@ -195,10 +225,34 @@ export function TrendChart({
         {/* 2. LAST ACTUAL split */}
         <g className="rft-split">
           <line x1={model.lastXpx} x2={model.lastXpx} y1={plot.y - 6} y2={plotBottom} />
-          <text x={model.lastXpx - 6} y={plot.y + 4} textAnchor="end">
-            LAST ACTUAL
-          </text>
+          {splitLabel ? (
+            <>
+              <rect
+                className="rft-split-pill"
+                x={model.lastXpx - 11 - (splitLabel.length * 5.7 + 10)}
+                y={plot.y - 7}
+                width={splitLabel.length * 5.7 + 10}
+                height={15}
+                rx={3}
+              />
+              <text x={model.lastXpx - 11} y={plot.y + 4} textAnchor="end" className="rft-split-pill-text">
+                {splitLabel}
+              </text>
+            </>
+          ) : (
+            <text x={model.lastXpx - 6} y={plot.y + 4} textAnchor="end">
+              LAST ACTUAL
+            </text>
+          )}
         </g>
+        {projectionNote && (
+          <>
+            <rect x={model.lastXpx} y={plot.y} width={Math.max(0, plotRight - model.lastXpx)} height={plot.h} className="rft-proj-tint" />
+            <text x={model.lastXpx + 10} y={plot.y + 14} className="rft-proj-note">
+              {projectionNote}
+            </text>
+          </>
+        )}
 
         <g clipPath={`url(#${clipId})`} key={`layers-${animateKey}`}>
           {/* ghosted comparison curves */}
@@ -213,6 +267,26 @@ export function TrendChart({
             );
           })}
 
+          {/* market actuals: raw history line + intraday tail (spec zones 1–2) */}
+          {actualLine && measured && (
+            <>
+              <path
+                className="rft-actual-line"
+                d={pathFrom(points.map((p) => [model.sx(p.x), model.sy(p.y)]))}
+                style={{ d: `path("${pathFrom(points.map((p) => [model.sx(p.x), model.sy(p.y)]))}")` }}
+              />
+              {actualLine.tail.length > 0 && points.length > 0 && (
+                <path
+                  className="rft-tail-line"
+                  d={pathFrom([points[points.length - 1], ...actualLine.tail].map((p) => [model.sx(p.x), model.sy(p.y)]))}
+                  style={{
+                    d: `path("${pathFrom([points[points.length - 1], ...actualLine.tail].map((p) => [model.sx(p.x), model.sy(p.y)]))}")`,
+                  }}
+                />
+              )}
+            </>
+          )}
+
           {/* 3. confidence cone */}
           {bandD && <path className="rft-band" d={bandD} style={{ d: `path("${bandD}")` }} />}
 
@@ -223,9 +297,9 @@ export function TrendChart({
           {projD && <path className="rft-line rft-line-proj" d={projD} style={{ d: `path("${projD}")` }} mask={`url(#${maskId})`} />}
         </g>
 
-        {/* 6. historical dots */}
+        {/* 6. historical dots (suppressed in market mode — the actual line replaces them) */}
         <g className="rft-dots" key={`dots-${animateKey}`}>
-          {measured && model.dots.map((d, i) => {
+          {measured && !actualLine && model.dots.map((d, i) => {
             const hovered = hover?.actual && hover.actual.x === d.x;
             return (
               <circle
@@ -247,6 +321,36 @@ export function TrendChart({
             <circle cx={active.end.px} cy={active.end.py} r={4.5} className="rft-endpoint-core" />
           </g>
         )}
+
+        {/* market beacon + last-price Y-axis pin badge */}
+        {actualLine && measured && points.length > 0 && (() => {
+          const tailLast = actualLine.tail.length ? actualLine.tail[actualLine.tail.length - 1] : null;
+          const bp = tailLast ?? points[points.length - 1];
+          const bx = model.sx(bp.x);
+          const by = model.sy(bp.y);
+          const label = actualLine.priceLabel;
+          const bw = label ? label.length * 6.6 + 10 : 0;
+          const badgeY = actualLine.priceY !== undefined ? Math.max(plot.y + 10, Math.min(plotBottom - 10, model.sy(actualLine.priceY))) : by;
+          return (
+            <g className="rft-market-marks">
+              {actualLine.beacon === "live" && (
+                <>
+                  <circle cx={bx} cy={by} r={5} className="rft-beacon-halo" />
+                  <circle cx={bx} cy={by} r={5} className="rft-beacon-live" />
+                </>
+              )}
+              {actualLine.beacon === "static" && <circle cx={bx} cy={by} r={4} className="rft-beacon-static" />}
+              {label && (
+                <g className={`rft-price-badge rft-price-badge-${actualLine.priceTone ?? "live"}`}>
+                  <rect x={plot.x - bw - 2} y={badgeY - 9} width={bw} height={18} rx={3} />
+                  <text x={plot.x - 7} y={badgeY + 4} textAnchor="end">
+                    {label}
+                  </text>
+                </g>
+              )}
+            </g>
+          );
+        })()}
 
         {hover && (
           <g className="rft-scrub" pointerEvents="none">
@@ -278,7 +382,7 @@ export function TrendChart({
       {hover && (
         <div className="rft-tooltip" style={{ left: tipLeft, top: tipTop, width: tooltipW }} role="status">
           <div className="rft-tooltip-x">
-            {formatX(hover.x)}
+            {(xFormat ?? formatX)(hover.x)}
             <span>{hover.projected ? "PROJECTED" : hover.actual ? "ACTUAL" : "FITTED"}</span>
           </div>
           {hover.actual && (
@@ -291,7 +395,7 @@ export function TrendChart({
             </div>
           )}
           <div className="rft-tooltip-row">
-            <span>{hover.projected ? "Projected" : "Fitted"}</span>
+            <span>{fitLabel ?? (hover.projected ? "Projected" : "Fitted")}</span>
             <b title={formatExact(hover.fitted)}>
               {formatCompact(hover.fitted)}
               {unit ? ` ${unit}` : ""}

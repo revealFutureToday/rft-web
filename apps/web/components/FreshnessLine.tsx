@@ -21,7 +21,7 @@ export function FreshnessLine({ fetchedAt }: { fetchedAt: number }) {
   return (
     <p className="sitefooter-fresh">
       Data last synced {time} UTC · News: 8 sources · Population: UN WPP 2024 model · Specs: vendor
-      pages
+      pages · Markets: Coinbase, 60s · Gold: PAXG (Coinbase), daily
       {stale && <span className="sitefooter-stale"> · STALE</span>}
     </p>
   );

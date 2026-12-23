@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { CATEGORIES, DATASETS, type Dataset } from "../lib/datasets";
+import { MARKET_DATASETS, getMarketMeta } from "../lib/markets";
 
 interface Props {
   value: string | null;
@@ -18,11 +19,18 @@ export function DatasetPicker({ value, customCount, onSelect }: Props) {
   const listId = useId();
 
   const current = DATASETS.find((d) => d.id === value);
+  const currentMarket = getMarketMeta(value);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return DATASETS;
     return DATASETS.filter((d) => `${d.name} ${d.unit} ${d.categoryLabel} ${d.source}`.toLowerCase().includes(q));
+  }, [query]);
+
+  const marketFiltered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return MARKET_DATASETS;
+    return MARKET_DATASETS.filter((m) => `${m.name} ${m.symbol} ${m.unit} ${m.source}`.toLowerCase().includes(q));
   }, [query]);
 
   const groups = useMemo(
@@ -85,8 +93,10 @@ export function DatasetPicker({ value, customCount, onSelect }: Props) {
         aria-expanded={open}
         onClick={toggle}
       >
-        <span className="ds-trigger-name">{current ? current.name : "Custom paste"}</span>
-        <span className="ds-badge rft-num">{current ? `${current.points.length} pts` : `${customCount} pts`}</span>
+        <span className="ds-trigger-name">{current ? current.name : currentMarket ? currentMarket.name : "Custom paste"}</span>
+        <span className="ds-badge rft-num">
+          {current ? `${current.points.length} pts` : currentMarket ? (currentMarket.kind === "live" ? "LIVE" : "DAILY") : `${customCount} pts`}
+        </span>
         <span className="ds-caret" aria-hidden="true">
           ▾
         </span>
@@ -96,7 +106,12 @@ export function DatasetPicker({ value, customCount, onSelect }: Props) {
           {current.unit} · {current.categoryLabel} · source: <span className="rft-mono">{current.source}</span>
         </div>
       )}
-      {!current && <div className="ds-meta">Your pasted data · stays in this browser</div>}
+      {!current && currentMarket && (
+        <div className="ds-meta">
+          {currentMarket.unit} · Markets · source: <span className="rft-mono">{currentMarket.source}</span>
+        </div>
+      )}
+      {!current && !currentMarket && <div className="ds-meta">Your pasted data · stays in this browser</div>}
       {open && (
         <div className="ds-pop">
           <input
@@ -115,7 +130,42 @@ export function DatasetPicker({ value, customCount, onSelect }: Props) {
             aria-autocomplete="list"
           />
           <div className="ds-list" role="listbox" id={listId} aria-label="Datasets">
-            {groups.length === 0 && <div className="ds-empty">No datasets match “{query}”.</div>}
+            {groups.length === 0 && marketFiltered.length === 0 && <div className="ds-empty">No datasets match “{query}”.</div>}
+            {marketFiltered.length > 0 && (
+              <div role="group" aria-label="Markets">
+                <div className="ds-group rft-section-label">Markets</div>
+                {marketFiltered.map((m) => (
+                  <div
+                    key={m.id}
+                    role="option"
+                    aria-selected={m.id === value}
+                    className={`ds-option${m.id === value ? " is-current" : ""}`}
+                    onClick={() => {
+                      onSelect(m.id);
+                      setOpen(false);
+                      setQuery("");
+                    }}
+                  >
+                    <span className="ds-option-name">
+                      {m.kind === "live" ? (
+                        <span className="ds-live-dot" aria-hidden="true" />
+                      ) : (
+                        <span className="ds-daily-ring" aria-hidden="true">
+                          ◷
+                        </span>
+                      )}{" "}
+                      {m.name}
+                      <small>
+                        {m.unit} · {m.source}
+                      </small>
+                    </span>
+                    <span className={`ds-badge rft-num ${m.kind === "live" ? "ds-badge-live" : "ds-badge-daily"}`}>
+                      {m.kind === "live" ? "LIVE" : "DAILY"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
             {groups.map((g) => (
               <div key={g.category} role="group" aria-label={g.category}>
                 <div className="ds-group rft-section-label">{g.category}</div>

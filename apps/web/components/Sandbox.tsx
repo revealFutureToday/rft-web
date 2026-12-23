@@ -12,6 +12,16 @@ import { Header } from "./Header";
 import { copyText, KpiStrip } from "./KpiStrip";
 import { getDataset } from "../lib/datasets";
 import { computeFits, derive } from "../lib/derive";
+import {
+  fetchMarketSeries,
+  formatPrice,
+  formatXDate,
+  getMarketMeta,
+  isMarketId,
+  marketNoteText,
+  type MarketSeries,
+} from "../lib/markets";
+import { MarketHud } from "./MarketHud";
 import { buildCsv, downloadBlob, slugify } from "../lib/exportCsv";
 import { renderPng } from "../lib/exportPng";
 import { decodeState, encodeState } from "../lib/share";
@@ -29,6 +39,48 @@ export function Sandbox() {
   const [pngBusy, setPngBusy] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  // Live Markets: series fetched from /api/markets, refreshed every 60s.
+  const [marketSeries, setMarketSeries] = useState<MarketSeries | null>(null);
+  const [marketError, setMarketError] = useState(false);
+  const [marketOkAt, setMarketOkAt] = useState<number | null>(null);
+  const marketReq = useRef(0);
+  const pendingMarket = useRef<string | null>(null);
+
+  const loadMarket = useCallback(async (id: string, refresh = false) => {
+    const meta = getMarketMeta(id);
+    if (!meta) return;
+    pendingMarket.current = id;
+    const req = ++marketReq.current;
+    try {
+      const s = await fetchMarketSeries(id);
+      if (marketReq.current !== req) return;
+      setMarketSeries(s);
+      setMarketError(false);
+      setMarketOkAt(Date.now());
+      if (refresh) dispatch({ type: "updateMarket", id, points: s.points });
+      else dispatch({ type: "loadMarket", id, points: s.points, text: marketNoteText(meta, s.points.length) });
+    } catch {
+      if (marketReq.current === req) setMarketError(true);
+    }
+  }, []);
+  const loadMarketRef = useRef(loadMarket);
+  useEffect(() => {
+    loadMarketRef.current = loadMarket;
+  }, [loadMarket]);
+
+  const selectAny = useCallback(
+    (id: string) => {
+      if (isMarketId(id)) void loadMarket(id);
+      else dispatch({ type: "selectDataset", id });
+    },
+    [loadMarket],
+  );
+
+  const retryMarket = useCallback(() => {
+    const id = state.datasetId && isMarketId(state.datasetId) ? state.datasetId : pendingMarket.current;
+    if (id) void loadMarket(id, isMarketId(state.datasetId) && marketSeries !== null);
+  }, [loadMarket, state.datasetId, marketSeries]);
+
   // Restore a shared view from the URL hash (DESIGN §11).
   useEffect(() => {
     const apply = () => {
@@ -41,7 +93,9 @@ export function Sandbox() {
     // no hash state was restored, and hash behaviour is untouched.
     if (!decodeState(window.location.hash)) {
       const wanted = new URLSearchParams(window.location.search).get("dataset");
-      if (wanted && getDataset(wanted)) {
+      if (wanted && isMarketId(wanted)) {
+        void loadMarketRef.current(wanted);
+      } else if (wanted && getDataset(wanted)) {
         dispatch({ type: "selectDataset", id: wanted });
       }
     }
@@ -52,15 +106,26 @@ export function Sandbox() {
     };
   }, []);
 
+  // Poll the active market every 60s (our own route — never the exchange).
+  useEffect(() => {
+    if (!state.datasetId || !isMarketId(state.datasetId)) return;
+    const id = state.datasetId;
+    const t = setInterval(() => void loadMarketRef.current(id, true), 60_000);
+    return () => clearInterval(t);
+  }, [state.datasetId]);
+
   const { points } = state;
   const fits = useMemo(() => computeFits(points), [points]);
   const d = useMemo(() => derive(points, fits, state.model, state.horizonOffset), [points, fits, state.model, state.horizonOffset]);
   const dataset = getDataset(state.datasetId);
-  const name = dataset ? dataset.name : "Custom paste";
-  const unit = dataset?.unit;
+  const marketMeta = getMarketMeta(state.datasetId);
+  const name = dataset ? dataset.name : marketMeta ? marketMeta.name : "Custom paste";
+  const unit = dataset?.unit ?? marketMeta?.unit;
+  const sourceLabel = dataset?.source ?? (marketSeries && marketSeries.id === state.datasetId ? marketSeries.source : marketMeta?.source);
+  const fmtX = marketMeta ? formatXDate : formatX;
   const shortUnit = unit && unit.length <= 8 ? unit : undefined;
   const logDisabled = d.hasNonPositive;
-  const fmtTarget = useCallback((v: number) => formatX(v), []);
+  const fmtTarget = useCallback((v: number) => (isMarketId(state.datasetId) ? formatXDate(v) : formatX(v)), [state.datasetId]);
 
   const setTarget = useCallback(
     (targetX: number) => dispatch({ type: "setHorizonOffset", offset: targetX - d.lastX }),
@@ -93,7 +158,7 @@ export function Sandbox() {
     try {
       const blob = await renderPng({
         title: `${name}${unit ? ` (${unit})` : ""}`,
-        subtitle: `${MODEL_META[d.model].label} fit · ${points.length} points ${formatX(d.firstX)}–${formatX(d.lastX)} · projected to ${formatX(d.targetX)}${dataset ? ` · source: ${dataset.source}` : ""}`,
+        subtitle: `${MODEL_META[d.model].label} fit · ${points.length} points ${fmtX(d.firstX)}–${fmtX(d.lastX)} · projected to ${fmtX(d.targetX)}${sourceLabel ? ` · source: ${sourceLabel}` : ""}`,
         points,
         fits,
         model: d.model,
@@ -164,11 +229,7 @@ export function Sandbox() {
                 <h2 className="rft-section-label sec-title">
                   <span className="sec-num">1</span> Dataset
                 </h2>
-                <DatasetPicker
-                  value={state.datasetId}
-                  customCount={points.length}
-                  onSelect={(id) => dispatch({ type: "selectDataset", id })}
-                />
+                <DatasetPicker value={state.datasetId} customCount={points.length} onSelect={selectAny} />
               </div>
               <div className="rail-block">
                 <h2 className="rft-section-label sec-title">
@@ -266,8 +327,8 @@ export function Sandbox() {
                 </h1>
                 <p>
                   <span className="legend-swatch" aria-hidden="true" />
-                  {MODEL_META[d.model].label} fit · {formatX(d.firstX)}–{formatX(d.lastX)} → {formatX(d.targetX)}
-                  {dataset && <span className="chart-source"> · source: {dataset.source}</span>}
+                  {MODEL_META[d.model].label} fit · {fmtX(d.firstX)}–{fmtX(d.lastX)} → {fmtX(d.targetX)}
+                  {sourceLabel && <span className="chart-source"> · source: {sourceLabel}</span>}
                 </p>
               </div>
               <div className="toggles" role="group" aria-label="Chart options">
@@ -290,6 +351,22 @@ export function Sandbox() {
                 />
               </div>
             </div>
+            {marketMeta && marketSeries && marketSeries.id === state.datasetId && (
+              <MarketHud series={marketSeries} lastOkAt={marketOkAt} error={marketError} onRetry={retryMarket} />
+            )}
+            {marketError && !marketSeries && (
+              <div className="market-hud market-hud-stale" role="status">
+                <span className="market-hud-main">
+                  <span className="market-hud-tri" aria-hidden="true">
+                    ▲
+                  </span>
+                  FEED DELAYED · market data couldn&apos;t be loaded
+                </span>
+                <button type="button" className="market-hud-retry" onClick={retryMarket}>
+                  Retry
+                </button>
+              </div>
+            )}
             <div className="chart-canvas">
               <TrendChart
                 points={points}
@@ -302,9 +379,30 @@ export function Sandbox() {
                 scrubbing={scrubbing}
                 animateKey={`${state.datasetId ?? "custom"}-${state.revision}`}
                 unit={shortUnit}
+                xFormat={marketMeta ? formatXDate : undefined}
+                splitLabel={marketMeta ? (marketMeta.kind === "live" ? "NOW" : "LAST CLOSE") : undefined}
+                fitLabel={marketMeta ? "Model fit" : undefined}
+                projectionNote={marketMeta ? "CURVE EXTRAPOLATION · NOT A FORECAST" : undefined}
+                actualLine={
+                  marketMeta && marketSeries && marketSeries.id === state.datasetId
+                    ? {
+                        tail: marketMeta.kind === "live" ? marketSeries.tail : [],
+                        beacon: marketMeta.kind === "live" ? "live" : "static",
+                        priceY: marketSeries.lastPrice,
+                        priceLabel: formatPrice(marketSeries.lastPrice),
+                        priceTone: marketMeta.kind === "live" ? "live" : "daily",
+                      }
+                    : undefined
+                }
               />
               {!d.fit && <div className="chart-empty">No model can fit this data yet.</div>}
             </div>
+            {marketMeta && (
+              <p className="market-disclaimer">
+                Mathematical curve fit to historical prices. Not financial advice or a price prediction.
+                {marketMeta.kind === "daily" ? ` ${marketMeta.sourceDetail}` : ""}
+              </p>
+            )}
             <ExportBar {...exportProps} className="export-desktop" />
           </section>
 

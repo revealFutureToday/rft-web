@@ -18,6 +18,8 @@ export interface ChartInput {
   width: number;
   height: number;
   padding?: Partial<Padding>;
+  /** Override x tick labels (e.g. dates for market series). Defaults to formatX. */
+  xFormat?: (x: number) => string;
 }
 
 export interface Tick {
@@ -174,7 +176,7 @@ export function buildChartModel(input: ChartInput): ChartModel {
   const xStepRaw = niceStep(xRange, Math.max(3, Math.floor(plot.w / 90)));
   const xStep = step >= 1 && Number.isInteger(step) ? Math.max(1, Math.round(xStepRaw)) : xStepRaw;
   for (let v = Math.ceil(xDomain[0] / xStep) * xStep; v <= xDomain[1] + 1e-9; v += xStep) {
-    xTicks.push({ value: v, px: sx(v), label: formatX(Number(v.toFixed(6))) });
+    xTicks.push({ value: v, px: sx(v), label: (input.xFormat ?? formatX)(Number(v.toFixed(6))) });
     if (xTicks.length > 30) break;
   }
 
