@@ -4,13 +4,13 @@ import { SiteNav } from "../components/SiteNav";
 import { FeaturedBadge } from "../components/FeaturedBadge";
 import { SiteFooter } from "../components/SiteFooter";
 import { ShareRedirect } from "../components/ShareRedirect";
-import { PopulationStrip, PopulationCard } from "../components/PopulationClock";
+import { PopulationCard } from "../components/PopulationClock";
 import { PulseSwitcher, type PulseForecast } from "../components/PulseSwitcher";
 import { NewsFeed } from "../components/NewsFeed";
 import { SandboxPreview } from "../components/SandboxPreview";
 import { CanIRunItPreview } from "../components/CanIRunItPreview";
 import { SponsorStrip } from "../components/PartnerDispatch";
-import { getNewsFeed, relativeTime } from "../lib/news";
+import { getNewsFeed } from "../lib/news";
 import { getDataset } from "../lib/datasets";
 
 export const revalidate = 900;
@@ -71,6 +71,9 @@ export default async function LandingPage() {
             the numbers on the table.
           </p>
         </div>
+      </header>
+
+      <main className="landing-main">
         <PulseSwitcher
           latest={
             latest
@@ -80,39 +83,7 @@ export default async function LandingPage() {
           fetchedAt={fetchedAt}
           forecast={forecast}
         />
-        <div className="pulse-panel">
-          <PopulationStrip />
-          <div className="pulse-divider" />
-          {latest ? (
-            <a className="pulse-strip" href={latest.url} target="_blank" rel="noopener">
-              <span className="pulse-meta">
-                <span>LATEST AI SIGNAL</span>
-                <span className="pulse-meta-right pulse-meta-cyan">
-                  UPDATED {relativeTime(latest.publishedAt, fetchedAt)}
-                </span>
-              </span>
-              <span className="pulse-headline-row">
-                <span className="pulse-headline">{latest.title}</span>
-                <span className="pulse-source-pill">{latest.source}</span>
-                <span className="pulse-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </span>
-            </a>
-          ) : (
-            <div className="pulse-strip">
-              <span className="pulse-meta">
-                <span>LATEST AI SIGNAL</span>
-              </span>
-              <span className="pulse-headline-row">
-                <span className="pulse-headline">Feed temporarily unavailable — retrying on the next 15-minute sync.</span>
-              </span>
-            </div>
-          )}
-        </div>
-      </header>
 
-      <main className="landing-main">
         <SponsorStrip />
 
         <div className="workbench">

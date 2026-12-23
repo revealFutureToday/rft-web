@@ -122,7 +122,7 @@
   margin: 0 auto;
   padding: 32px 24px 24px;
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: end;
 }
@@ -159,7 +159,7 @@
   font-size: 15px;
   line-height: 1.5;
   color: var(--text-secondary);
-  max-width: 54ch;
+  max-width: 72ch;
 }
 .pulse-panel {
   background: var(--bg-surface);
@@ -1129,7 +1129,10 @@ a.pulse-strip:hover .pulse-headline {
     border-radius: 999px;
   }
   .hero {
-    padding: 20px 16px 16px;
+    padding: 20px 16px 24px;
+  }
+  .pulse-switcher {
+    margin-bottom: 8px; /* main flex gap (16px) + 8px = the 24px band gap */
   }
   .landing-main {
     padding: 0 16px 40px;
@@ -1252,10 +1255,150 @@ a.pulse-strip:hover .pulse-headline {
 }
 
 /* ---------- Stage 1: shared additions (all viewports) ---------- */
-/* The masthead switcher replaces the stacked pulse panel on desktop only;
-   below 1024px the panel stays and the switcher never renders visibly. */
+/* Rank 2 (2026-12-23): the telemetry strip is a full-width bar under the
+   masthead on EVERY viewport — fixed height (88px two-row mobile, 52px
+   single-row desktop), panels stacked in one grid cell and cross-fading,
+   so tab switches never change its height or shift anything below it. */
 .pulse-switcher {
-  display: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  height: 88px;
+  box-sizing: border-box;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-width: 0;
+  margin-bottom: 4px; /* main flex gap (20px) + 4px = the 24px band gap */
+}
+.ps-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.ps-tab {
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+.ps-tab:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+.ps-tab.is-active {
+  color: var(--curve-linear);
+  background: rgba(0, 229, 255, 0.1);
+  border-color: rgba(0, 229, 255, 0.55);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.18);
+}
+.ps-tab:focus-visible {
+  outline: 2px solid var(--curve-linear);
+  outline-offset: 2px;
+}
+.ts-panels {
+  display: grid;
+  min-width: 0;
+  height: 32px;
+  flex: none;
+}
+.ts-panel {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(4px);
+  visibility: hidden;
+  transition:
+    opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 180ms;
+}
+.ts-panel.is-active {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  transition:
+    opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s;
+}
+.ts-readout {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+a.ts-link {
+  text-decoration: none;
+  align-items: center;
+}
+.ts-headline {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+a.ts-link:hover .ts-headline {
+  color: var(--curve-linear);
+}
+.ts-pop-value {
+  font-family: var(--ff-mono);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--curve-logistic);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px rgba(0, 255, 148, 0.3);
+}
+.ts-rates {
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ts-deaths {
+  color: #ff6b00;
+}
+.ts-forecast {
+  font-family: var(--ff-mono);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.ts-meta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 /* Session strip + ratio controls are desktop enhancements on the landing
    population card; small screens keep the current card exactly. */
@@ -1384,9 +1527,9 @@ a.pulse-strip:hover .pulse-headline {
 
   /* Band 1 — masthead + pulse switcher */
   .hero {
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-    padding: 20px 24px 8px;
+    padding: 20px 24px 24px;
     align-items: stretch;
   }
   .hero-left {
@@ -1406,21 +1549,19 @@ a.pulse-strip:hover .pulse-headline {
     display: none;
   }
   .pulse-switcher {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-panel);
-    padding: 12px 16px 14px;
-    box-shadow: var(--highlight-top);
-    min-width: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    height: 52px;
+    padding: 0 16px;
+    margin-bottom: 8px; /* main flex gap (16px) + 8px = the 24px band gap */
   }
   .ps-tabs {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 0;
+  }
+  .ts-panels {
+    flex: 1;
+    height: auto;
   }
   .ps-tab {
     font-family: var(--ff-mono);
@@ -1448,55 +1589,6 @@ a.pulse-strip:hover .pulse-headline {
   .ps-tab:focus-visible {
     outline: 2px solid var(--curve-linear);
     outline-offset: 2px;
-  }
-  .ps-dot {
-    margin-left: auto;
-  }
-  .ps-body {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 56px;
-  }
-  .ps-strip-link {
-    display: block;
-    text-decoration: none;
-  }
-  .ps-strip-link:hover .pulse-headline {
-    color: var(--curve-linear);
-  }
-  .ps-jump {
-    margin-left: auto;
-    flex: none;
-    width: 30px;
-    height: 30px;
-    border-radius: var(--radius-control);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
-    font-size: 14px;
-    line-height: 1;
-    cursor: pointer;
-    transition: color 120ms ease, border-color 120ms ease;
-  }
-  .ps-jump:hover {
-    color: var(--curve-linear);
-    border-color: var(--border-active);
-  }
-  .ps-forecast-value {
-    font-family: var(--ff-mono);
-    font-weight: 700;
-    font-size: 20px;
-    color: var(--text-primary);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .ps-forecast-sub {
-    font-size: 13px;
-    font-weight: 400;
-    color: var(--curve-logistic);
   }
 
   /* Landing stack spacing */
