@@ -1328,6 +1328,16 @@ a.pulse-strip:hover .pulse-headline {
   .workbench > * + * {
     margin-top: 20px;
   }
+  /* Quick toggles are a desktop-band feature; small screens keep the
+     original static note line so the card geometry is unchanged. */
+  .runit-quick {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .preview-runit .runit-fixed-note {
+    display: none;
+  }
 }
 @media (max-width: 767px) {
   .workbench > * + * {

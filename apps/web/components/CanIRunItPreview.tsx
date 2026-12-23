@@ -97,6 +97,9 @@ export function CanIRunItPreview() {
               );
             })}
           </div>
+          <p className="preview-legend runit-fixed-note">
+            <span>Q4_K_M · 8K CONTEXT · SAME MATHS AS THE FULL CALCULATOR</span>
+          </p>
           <div className="runit-quick">
             <button type="button" className="runit-quick-pill" onClick={cycleQuant} aria-label="Cycle quantisation">
               {quant.name} ▾
