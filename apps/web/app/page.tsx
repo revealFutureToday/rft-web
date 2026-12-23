@@ -9,6 +9,7 @@ import { PulseSwitcher, type PulseForecast } from "../components/PulseSwitcher";
 import { NewsFeed } from "../components/NewsFeed";
 import { SandboxPreview } from "../components/SandboxPreview";
 import { CanIRunItPreview } from "../components/CanIRunItPreview";
+import { AdSlot } from "../components/AdSlot";
 import { getNewsFeed, relativeTime } from "../lib/news";
 import { getDataset } from "../lib/datasets";
 
@@ -120,6 +121,8 @@ export default async function LandingPage() {
         <section className="tele-card tele-card-news" id="ai-news-card" aria-label="Live AI News">
           <NewsFeed items={items} limit={7} card fetchedAt={fetchedAt} />
         </section>
+
+        <AdSlot />
 
         <PopulationCard />
       </main>
