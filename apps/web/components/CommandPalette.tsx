@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { parseHardwareQuery } from "../lib/palette";
 import { track } from "../lib/track";
@@ -18,6 +19,13 @@ import { track } from "../lib/track";
  * while not typing in a field, and the navbar pill button.
  * Focus stays in the input; the list is driven by arrow keys + Enter, which
  * keeps focus handling sane without a trap library.
+ *
+ * The open dialog is portalled to <body>. The GlobalNav header carries
+ * backdrop-filter, which makes it the containing block for fixed-
+ * position descendants on WebKit — the backdrop was trapped inside
+ * the 52px bar on iPhone Safari (panel over an undimmed page) while
+ * Chromium painted it full-viewport. Portal keeps position:fixed
+ * honest on every engine (regression found 2026-12-23).
  */
 
 type Item =
@@ -223,9 +231,10 @@ export function CommandPalette() {
           <path d="M20 20 L16.5 16.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
       </button>
-      {open && (
-        <div
-          className="cmdk-backdrop"
+      {open &&
+        createPortal(
+          <div
+            className="cmdk-backdrop"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) close();
           }}
@@ -270,8 +279,9 @@ export function CommandPalette() {
             </ul>
             <div className="cmdk-foot">Open: ⌘K / Ctrl+K / &ldquo;/&rdquo; · ⌘⇧P also opens · ↑↓ navigate · Enter open · Esc close</div>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }
