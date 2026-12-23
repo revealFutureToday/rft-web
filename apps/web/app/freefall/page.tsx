@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Freefall Install Guide · Reveal Future Today",
   description:
     "How to download and install Freefall, the free open-source alternative to OpenAI Skydive — official download links only, requirements, first run, and the safety warnings to read first.",
+  alternates: { canonical: "/freefall" },
 };
 
 const RELEASES = "https://github.com/walidboulanouar/freefall/releases";

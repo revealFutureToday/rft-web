@@ -7,9 +7,24 @@ import { getNews } from "../../lib/news";
 export const revalidate = 900;
 
 export const metadata: Metadata = {
-  title: "Live AI News · Reveal Future Today",
+  title: "Live AI News Feed — Lab Blogs, arXiv & Hacker News",
   description:
-    "The latest AI headlines from the labs, the papers and Hacker News — aggregated from free sources and refreshed every ~15 minutes. Headlines link out to the originals.",
+    "Real-time AI news aggregated every 15 minutes from major AI labs, Hacker News, arXiv, and Hugging Face papers. No fluff—just primary sources and papers.",
+  alternates: { canonical: "/news" },
+  openGraph: {
+    type: "website",
+    siteName: "Reveal Future Today",
+    url: "/news",
+    title: "Live AI News Feed — Lab Blogs, arXiv & Hacker News",
+    description:
+      "Real-time AI news aggregated every 15 minutes from major AI labs, Hacker News, arXiv, and Hugging Face papers. No fluff—just primary sources and papers.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Live AI News Feed — Lab Blogs, arXiv & Hacker News",
+    description:
+      "Real-time AI news aggregated every 15 minutes from major AI labs, Hacker News, arXiv, and Hugging Face papers. No fluff—just primary sources and papers.",
+  },
 };
 
 export default async function NewsPage() {

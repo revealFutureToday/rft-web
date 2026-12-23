@@ -19,6 +19,28 @@ export const metadata: Metadata = {
   title: "Reveal Future Today — the future, shown in numbers",
   description:
     "Live global counters, a 15-minute AI news feed, a curve-fitting trend sandbox, and open-source install guides. The future, shown in numbers.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Reveal Future Today",
+    url: "/",
+    title: "Reveal Future Today — the future, shown in numbers",
+    description:
+      "Live global counters, a 15-minute AI news feed, a curve-fitting trend sandbox, and open-source install guides. The future, shown in numbers.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Reveal Future Today — the future, shown in numbers",
+    description:
+      "Live global counters, a 15-minute AI news feed, a curve-fitting trend sandbox, and open-source install guides. The future, shown in numbers.",
+  },
+};
+
+const WEBSITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Reveal Future Today",
+  url: "https://www.revealFutureToday.com/",
 };
 
 const MODEL_LABEL: Record<ModelId, string> = {
@@ -56,6 +78,10 @@ export default async function LandingPage() {
 
   return (
     <div className="app">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }}
+      />
       <ShareRedirect />
       <SiteNav />
       <FeaturedBadge />

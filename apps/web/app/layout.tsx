@@ -16,10 +16,30 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
+// SEO foundation pack (2026-12-23): the site serves on www (the apex
+// 308-redirects to www), so metadataBase and every canonical/OG URL use
+// the www host. Per-route metadata overrides title/description/canonical;
+// the openGraph/twitter blocks here are the site-wide defaults.
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.revealFutureToday.com"),
   title: "Reveal Future Today — the future, shown in numbers",
   description:
     "Live global counters, a 15-minute AI news feed, and a curve-fitting trend sandbox. The future, shown in numbers.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Reveal Future Today",
+    url: "/",
+    title: "Reveal Future Today — the future, shown in numbers",
+    description:
+      "Live global counters, a 15-minute AI news feed, and a curve-fitting trend sandbox. The future, shown in numbers.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Reveal Future Today — the future, shown in numbers",
+    description:
+      "Live global counters, a 15-minute AI news feed, and a curve-fitting trend sandbox. The future, shown in numbers.",
+  },
 };
 
 export const viewport: Viewport = {

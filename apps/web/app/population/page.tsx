@@ -4,9 +4,24 @@ import { SiteFooter } from "../../components/SiteFooter";
 import { PopulationFull } from "../../components/PopulationClock";
 
 export const metadata: Metadata = {
-  title: "World Population Clock · Reveal Future Today",
+  title: "World Population Counter — Live UN WPP 2024 Estimate",
   description:
-    "The live world population estimate, ticking from the UN World Population Prospects 2024 anchors — births, deaths and net growth today and this year, with the method shown.",
+    "Watch the live global population estimate modelled on official UN World Population Prospects 2024 data, including real-time growth and projections.",
+  alternates: { canonical: "/population" },
+  openGraph: {
+    type: "website",
+    siteName: "Reveal Future Today",
+    url: "/population",
+    title: "World Population Counter — Live UN WPP 2024 Estimate",
+    description:
+      "Watch the live global population estimate modelled on official UN World Population Prospects 2024 data, including real-time growth and projections.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "World Population Counter — Live UN WPP 2024 Estimate",
+    description:
+      "Watch the live global population estimate modelled on official UN World Population Prospects 2024 data, including real-time growth and projections.",
+  },
 };
 
 const MILESTONES = [

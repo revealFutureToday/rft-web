@@ -8,11 +8,41 @@ export const metadata: Metadata = {
   title: "Can I Run It? — Local AI Hardware & Model Fit Calculator · Reveal Future Today",
   description:
     "Pick your GPU and an open-weight model: exact VRAM for the weights and KV cache at every quant, a fits / tight / won't-fit verdict, max context, and an estimated tokens/sec — all maths shown, all in your browser.",
+  alternates: { canonical: "/can-i-run-it" },
+  openGraph: {
+    type: "website",
+    siteName: "Reveal Future Today",
+    url: "/can-i-run-it",
+    title: "Can I Run It? — Local AI Hardware & Model Fit Calculator · Reveal Future Today",
+    description:
+      "Pick your GPU and an open-weight model: exact VRAM for the weights and KV cache at every quant, a fits / tight / won't-fit verdict, max context, and an estimated tokens/sec — all maths shown, all in your browser.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Can I Run It? — Local AI Hardware & Model Fit Calculator · Reveal Future Today",
+    description:
+      "Pick your GPU and an open-weight model: exact VRAM for the weights and KV cache at every quant, a fits / tight / won't-fit verdict, max context, and an estimated tokens/sec — all maths shown, all in your browser.",
+  },
+};
+
+const WEBAPP_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Can I Run It? — Local AI Hardware & Model Fit Calculator",
+  url: "https://www.revealFutureToday.com/can-i-run-it",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "All",
+  browserRequirements: "Requires JavaScript",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 
 export default function CanIRunItPage() {
   return (
     <div className="app">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBAPP_JSON_LD) }}
+      />
       <SiteNav />
       <main className="guide cir-page">
         <p className="guide-kicker">LOCAL AI · VRAM CALCULATOR</p>
