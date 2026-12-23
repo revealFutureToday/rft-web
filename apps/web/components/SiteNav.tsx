@@ -6,6 +6,7 @@ import Link from "next/link";
 const TOOLS = [
   { href: "/sandbox", name: "Sandbox", desc: "Fit trends, project futures", pill: "ENGINE" },
   { href: "/news", name: "AI News", desc: "AI headlines, refreshed ~15 min", pill: "15M FEED" },
+  { href: "/can-i-run-it", name: "Can I Run It?", desc: "Will a model fit your GPU?", pill: "VRAM" },
 ] as const;
 
 function TrendIcon() {
@@ -50,6 +51,9 @@ export function SiteNav() {
             <Link href="/news" className="sitenav-item">
               <span className="sitenav-dot sitenav-dot-cyan" aria-hidden="true" />
               AI News
+            </Link>
+            <Link href="/can-i-run-it" className="sitenav-item">
+              Can I Run It?
             </Link>
           </div>
           <span className="sitenav-clock" aria-hidden="true">
