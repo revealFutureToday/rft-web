@@ -1,4 +1,5 @@
 import { BrandMark } from "./BrandMark";
+import { CommandPalette } from "./CommandPalette";
 
 export function Header({ onAbout, onReset }: { onAbout: () => void; onReset: () => void }) {
   return (
@@ -21,6 +22,7 @@ export function Header({ onAbout, onReset }: { onAbout: () => void; onReset: () 
             All regression math executes client-side in your browser. No data leaves this page.
           </span>
         </span>
+        <CommandPalette />
         <button type="button" className="hdr-btn" onClick={onAbout}>
           <span aria-hidden="true">ⓘ</span>
           <span className="hdr-btn-label">About models</span>
