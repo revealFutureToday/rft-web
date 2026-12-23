@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandMark } from "../../components/BrandMark";
 import { Footer } from "../../components/Footer";
+import { SponsorFeedCard } from "../../components/PartnerDispatch";
 
 export const metadata: Metadata = {
   title: "Freefall Install Guide · Reveal Future Today",
@@ -81,6 +82,8 @@ export default function FreefallGuidePage() {
             <li>Start in dry-run mode, which plans actions and clicks nothing, until you trust how it behaves.</li>
           </ul>
         </section>
+
+        <SponsorFeedCard />
 
         <section className="guide-sec">
           <h2>Requirements</h2>

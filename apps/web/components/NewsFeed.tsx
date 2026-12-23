@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { type NewsCategory, type NewsItem } from "../lib/news";
+import { AD_SLOT } from "../lib/ad-slot";
+import { SponsorFeedCard } from "./PartnerDispatch";
 
 const FILTERS: ("All" | NewsCategory)[] = ["All", "Labs", "Papers", "HN"];
 
@@ -162,12 +164,29 @@ export function NewsFeed({
     ) : (
       <>
         <ul className="news-list">
-          {visible.map((item) => (
-            <li key={item.url}>
-              <NewsRow item={item} now={now} />
-              <NewsPills item={item} />
-            </li>
-          ))}
+          {visible.map((item, idx) => {
+            // Sponsored interstitial (Warm Ember card, never a news row):
+            // homepage card after row 3; full feed after rows 3, 13, 23
+            // (capped at 3). Only between rows, never after the last one.
+            const after = idx + 1;
+            const showAd =
+              AD_SLOT.enabled &&
+              visible.length > after &&
+              (card ? after === 3 : after === 3 || after === 13 || after === 23);
+            return (
+              <Fragment key={item.url}>
+                <li>
+                  <NewsRow item={item} now={now} />
+                  <NewsPills item={item} />
+                </li>
+                {showAd ? (
+                  <li className="news-feed-ad">
+                    <SponsorFeedCard />
+                  </li>
+                ) : null}
+              </Fragment>
+            );
+          })}
         </ul>
         {visible.length === 0 && <p className="news-empty-sub">No items in this category in the current sync.</p>}
       </>

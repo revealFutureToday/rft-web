@@ -1,31 +1,57 @@
 /**
- * Native ad slot (homepage, between Live News and World Population).
+ * Native sponsored placements (Warm Ember "partner dispatch" system).
  *
- * ONE reusable, config-driven sponsored placement — site-designed, no ad
- * network, no third-party scripts or tracking. To swap the advertiser,
- * edit the fields below; set `enabled: false` to remove the slot cleanly.
+ * Config-driven, site-designed, no ad network, no third-party scripts or
+ * tracking. Two homepage placements (above-fold rail strip + one in-feed
+ * card), in-feed cards on /news, and one in-feed card on /freefall — ALL of
+ * them read from this one config. To swap the advertiser, edit the fields
+ * below; set `enabled: false` to remove every placement cleanly.
  * Copy rules: label it SPONSORED, no fake numbers or countdowns, and no
- * maker/builder byline in the visible text.
+ * maker/builder byline in the visible text (the destination domain shown
+ * next to the in-feed CTA is a link label, not a byline).
  */
 export interface AdSlotConfig {
   enabled: boolean;
   label: string;
-  tag: string;
-  title: string;
-  oneLine: string;
-  mobileLine: string;
-  ctaText: string;
+  logoSrc: string;
+  logoAlt: string;
   href: string;
+  /** Destination shown in mono next to the in-feed CTA, e.g. "resobyte.com". */
+  domain: string;
+  strip: {
+    title: string;
+    line: string;
+    mobileLine: string;
+    ctaText: string;
+    mobileCtaText: string;
+  };
+  feed: {
+    headline: string;
+    line: string;
+    ctaText: string;
+  };
 }
 
 export const AD_SLOT: AdSlotConfig = {
   enabled: true,
   label: "SPONSORED",
-  tag: "PRE-LAUNCH",
-  title: "Just Go Study — the alarm that won't stop until you start",
-  oneLine:
-    "Prove you started by photographing your study material or scanning its code. Checked on-device — your photos never leave your phone.",
-  mobileLine: "Prove you started — photo or code scan, checked on-device.",
-  ctaText: "Join the early-bird list →",
+  // Official Just Go Study app icon (the "Ember" mark), taken from the
+  // favicon SVG declared in the head of resobyte.com/just-go-study/ and
+  // self-hosted under apps/web/public/sponsors/.
+  logoSrc: "/sponsors/just-go-study-logo.svg",
+  logoAlt: "Just Go Study",
   href: "https://resobyte.com/just-go-study/",
+  domain: "resobyte.com",
+  strip: {
+    title: "Just Go Study",
+    line: "The study-alarm app that won't stop until you start. Pre-launch early access.",
+    mobileLine: "The alarm that won't stop until you start.",
+    ctaText: "Join Early Access",
+    mobileCtaText: "Early Access ↗",
+  },
+  feed: {
+    headline: "Pre-launch: an alarm that only stops when you start your study block.",
+    line: "Prove you started with a photo or code scan — checked on-device, photos never leave your phone.",
+    ctaText: "Join the early-bird list",
+  },
 };
