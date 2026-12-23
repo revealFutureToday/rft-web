@@ -1237,3 +1237,353 @@ a.pulse-strip:hover .pulse-headline {
     filter: none;
   }
 }
+
+/* ---------- Stage 1: shared additions (all viewports) ---------- */
+/* The masthead switcher replaces the stacked pulse panel on desktop only;
+   below 1024px the panel stays and the switcher never renders visibly. */
+.pulse-switcher {
+  display: none;
+}
+/* Session strip + ratio controls are desktop enhancements on the landing
+   population card; small screens keep the current card exactly. */
+.pop-session {
+  display: none;
+}
+.pop-ratio-controls {
+  display: none;
+}
+#population-card,
+#sandbox-preview,
+#ai-news-card,
+#can-i-run-it-preview {
+  scroll-margin-top: 72px;
+}
+@keyframes panel-flash {
+  0% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0); }
+  25% { box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.75), 0 0 22px rgba(0, 229, 255, 0.3); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0); }
+}
+.flash-target {
+  animation: panel-flash 850ms ease;
+}
+/* Sandbox preview model toggles: same row/typography as the old static
+   legend, now buttons. */
+.model-toggle {
+  font: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  letter-spacing: inherit;
+}
+.model-toggle:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.model-toggle.is-off {
+  opacity: 0.38;
+  text-decoration: line-through;
+}
+.model-toggle.is-focus {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.model-toggle.is-off.is-focus {
+  text-decoration: line-through;
+}
+/* Can I Run It? preview quick toggles. */
+.runit-quick {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.runit-quick-pill {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.runit-quick-pill:hover {
+  border-color: var(--curve-power);
+  color: var(--curve-power);
+}
+.runit-quick-note {
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.runit-bar > span {
+  transition: width 350ms ease;
+}
+@media (max-width: 1023px) {
+  .workbench > * + * {
+    margin-top: 20px;
+  }
+}
+@media (max-width: 767px) {
+  .workbench > * + * {
+    margin-top: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash-target {
+    animation: none;
+  }
+  .runit-bar > span {
+    transition: none;
+  }
+}
+
+/* ---------- Stage 1: desktop redesign (≥1024px only) ---------- */
+@media (min-width: 1024px) {
+  .sitenav {
+    height: 52px;
+  }
+  .sitenav-inner,
+  .hero,
+  .landing-main,
+  .sitefooter-inner {
+    max-width: 1440px;
+  }
+  .sitenav-clock {
+    color: var(--curve-linear);
+    text-shadow: 0 0 8px rgba(0, 229, 255, 0.35);
+  }
+
+  /* Band 1 — masthead + pulse switcher */
+  .hero {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    padding: 20px 24px 8px;
+    align-items: stretch;
+  }
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .hero-title {
+    font-size: 32px;
+    white-space: nowrap;
+  }
+  .hero-sub {
+    font-size: 13px;
+  }
+  .pulse-panel {
+    display: none;
+  }
+  .pulse-switcher {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-panel);
+    padding: 12px 16px 14px;
+    box-shadow: var(--highlight-top);
+    min-width: 0;
+  }
+  .ps-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .ps-tab {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  }
+  .ps-tab:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+  .ps-tab.is-active {
+    color: var(--curve-linear);
+    background: rgba(0, 229, 255, 0.1);
+    border-color: rgba(0, 229, 255, 0.55);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.18);
+  }
+  .ps-tab:focus-visible {
+    outline: 2px solid var(--curve-linear);
+    outline-offset: 2px;
+  }
+  .ps-dot {
+    margin-left: auto;
+  }
+  .ps-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 56px;
+  }
+  .ps-strip-link {
+    display: block;
+    text-decoration: none;
+  }
+  .ps-strip-link:hover .pulse-headline {
+    color: var(--curve-linear);
+  }
+  .ps-jump {
+    margin-left: auto;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-control);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+  .ps-jump:hover {
+    color: var(--curve-linear);
+    border-color: var(--border-active);
+  }
+  .ps-forecast-value {
+    font-family: var(--ff-mono);
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ps-forecast-sub {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--curve-logistic);
+  }
+
+  /* Band 2 — telemetry split */
+  .landing-main {
+    gap: 16px;
+    padding-bottom: 44px;
+  }
+  .tele-row {
+    grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+  .tele-card-news .news-row {
+    padding: 9px 20px;
+  }
+  .tele-card-news .news-row-nodesc {
+    padding: 11px 20px;
+  }
+  /* Owner override: descriptions stay visible on every row — 1-line clamp
+     on desktop is how the band height is controlled instead. */
+  .tele-card-news .news-snippet {
+    -webkit-line-clamp: 1;
+    max-height: 18px;
+  }
+  #population-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .pop-session {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: auto 0 0;
+    padding-top: 12px;
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .pop-session-label {
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+  .pop-session strong {
+    color: var(--curve-linear);
+    font-weight: 600;
+  }
+  .pop-ratio-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .pop-matrix-wrap:has(.pop-ratio-controls) .pop-ratiobar-caption {
+    display: none;
+  }
+  .pop-ratio-pcts {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .pop-pct-births { color: var(--curve-logistic); }
+  .pop-pct-deaths { color: var(--semantic-warning); }
+  .pop-ratio-toggle {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .pop-ratio-toggle button {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .pop-ratio-toggle button:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+  .pop-ratio-toggle button.is-active {
+    color: var(--curve-logistic);
+    background: rgba(0, 255, 148, 0.1);
+    border-color: rgba(0, 255, 148, 0.45);
+  }
+  .pop-cell-active {
+    background: rgba(0, 229, 255, 0.07);
+    border-radius: 4px;
+  }
+
+  /* Band 3 — tool workbench */
+  .workbench {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .workbench .preview-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .workbench .preview-card {
+    padding: 22px;
+  }
+  .workbench .preview-title {
+    font-size: 21px;
+  }
+}

@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { fitAll, formatCompact, type FitResult, type ModelId } from "@rft/trend-math";
 import { SiteNav } from "../components/SiteNav";
 import { SiteFooter } from "../components/SiteFooter";
 import { ShareRedirect } from "../components/ShareRedirect";
 import { PopulationStrip, PopulationCard } from "../components/PopulationClock";
+import { PulseSwitcher, type PulseForecast } from "../components/PulseSwitcher";
 import { NewsFeed } from "../components/NewsFeed";
 import { SandboxPreview } from "../components/SandboxPreview";
 import { CanIRunItPreview } from "../components/CanIRunItPreview";
 import { getNewsFeed, relativeTime } from "../lib/news";
+import { getDataset } from "../lib/datasets";
 
 export const revalidate = 900;
 
@@ -16,9 +19,38 @@ export const metadata: Metadata = {
     "Live global counters, a 15-minute AI news feed, a curve-fitting trend sandbox, and open-source install guides. The future, shown in numbers.",
 };
 
+const MODEL_LABEL: Record<ModelId, string> = {
+  linear: "LINEAR",
+  exponential: "EXPONENTIAL",
+  logistic: "S-CURVE",
+  power: "POWER LAW",
+};
+
+/** Headline projection for the masthead FORECAST channel: best fit of the
+ *  solar dataset at 2030 — the same maths the Sandbox preview runs. */
+function solarForecast(): PulseForecast {
+  const ds = getDataset("solar")!;
+  const fits = fitAll(ds.points);
+  const ok = (Object.values(fits) as { ok: boolean }[]).filter((f) => f.ok) as FitResult[];
+  const best = ok.reduce((a, b) => (b.r2 > a.r2 ? b : a));
+  const year = 2030;
+  const value = best.predict(year);
+  const last = ds.points[ds.points.length - 1];
+  return {
+    year,
+    modelLabel: MODEL_LABEL[best.model],
+    valueText: formatCompact(value),
+    unit: ds.unit,
+    multipleText: (value / last.y).toFixed(1),
+    r2Text: best.r2.toFixed(3),
+    datasetName: ds.name,
+  };
+}
+
 export default async function LandingPage() {
   const { items, fetchedAt } = await getNewsFeed(60);
   const latest = items[0];
+  const forecast = solarForecast();
 
   return (
     <div className="app">
@@ -36,6 +68,15 @@ export default async function LandingPage() {
             the numbers on the table.
           </p>
         </div>
+        <PulseSwitcher
+          latest={
+            latest
+              ? { title: latest.title, url: latest.url, source: latest.source, publishedAt: latest.publishedAt }
+              : null
+          }
+          fetchedAt={fetchedAt}
+          forecast={forecast}
+        />
         <div className="pulse-panel">
           <PopulationStrip />
           <div className="pulse-divider" />
@@ -76,9 +117,10 @@ export default async function LandingPage() {
           <PopulationCard />
         </div>
 
-        <SandboxPreview />
-
-        <CanIRunItPreview />
+        <div className="workbench">
+          <SandboxPreview />
+          <CanIRunItPreview />
+        </div>
       </main>
 
       <SiteFooter />

@@ -6,8 +6,10 @@ import { GPUS, MODELS, QUANTS, fitFor, tokensPerSec } from "../lib/can-i-run-it"
 
 const GPU_IDS = ["rtx-4060", "rtx-4090", "m2-16"] as const;
 const MODEL_IDS = ["llama-3.1-8b", "qwen2.5-32b", "gpt-oss-120b"] as const;
-const QUANT = QUANTS.find((q) => q.id === "q4km") ?? QUANTS[3];
-const CONTEXT_TOKENS = 8192;
+/** Quick-toggle cycles (redesign Band 3): quant cycles Q4_K_M → Q8_0 → FP16, context 8K → 32K. */
+const QUANT_CYCLE = ["q4km", "q8", "fp16"] as const;
+const CTX_CYCLE = [8192, 32768] as const;
+const CTX_LABEL: Record<number, string> = { 8192: "8K", 32768: "32K" };
 
 const VERDICT_LABEL = { fits: "FITS", tight: "TIGHT", no: "WON'T FIT" } as const;
 
@@ -20,20 +22,35 @@ function fmtGB(x: number): string {
 export function CanIRunItPreview() {
   const [gpuId, setGpuId] = useState<string>("rtx-4060");
   const [modelId, setModelId] = useState<string>("llama-3.1-8b");
+  const [quantId, setQuantId] = useState<string>("q4km");
+  const [ctxTokens, setCtxTokens] = useState<number>(8192);
+
+  const quant = QUANTS.find((q) => q.id === quantId) ?? QUANTS[3];
+  const ctxLabel = CTX_LABEL[ctxTokens] ?? `${ctxTokens}`;
 
   const view = useMemo(() => {
     const gpu = GPUS.find((g) => g.id === gpuId) ?? GPUS[0];
     const model = MODELS.find((m) => m.id === modelId) ?? MODELS[0];
-    const fit = fitFor(model, QUANT, CONTEXT_TOKENS, gpu);
-    const tps = tokensPerSec(model, QUANT, gpu.bandwidthGBs);
+    const fit = fitFor(model, quant, ctxTokens, gpu);
+    const tps = tokensPerSec(model, quant, gpu.bandwidthGBs);
     return { gpu, model, fit, tps };
-  }, [gpuId, modelId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gpuId, modelId, quantId, ctxTokens]);
 
   const { gpu, model, fit, tps } = view;
   const pct = (x: number) => Math.min(100, Math.max(0, (x / fit.usable) * 100));
 
+  const cycleQuant = () => {
+    const i = QUANT_CYCLE.indexOf(quantId as (typeof QUANT_CYCLE)[number]);
+    setQuantId(QUANT_CYCLE[(i + 1) % QUANT_CYCLE.length]);
+  };
+  const cycleCtx = () => {
+    const i = CTX_CYCLE.indexOf(ctxTokens as (typeof CTX_CYCLE)[number]);
+    setCtxTokens(CTX_CYCLE[(i + 1) % CTX_CYCLE.length]);
+  };
+
   return (
-    <section className="preview-card preview-runit" aria-label="Can I Run It? preview">
+    <section className="preview-card preview-runit" id="can-i-run-it-preview" aria-label="Can I Run It? preview">
       <div className="preview-grid">
         <div className="preview-left">
           <span className="preview-pill preview-pill-amber">VRAM CALCULATOR</span>
@@ -80,9 +97,15 @@ export function CanIRunItPreview() {
               );
             })}
           </div>
-          <p className="preview-legend runit-fixed-note">
-            <span>Q4_K_M · 8K CONTEXT · SAME MATHS AS THE FULL CALCULATOR</span>
-          </p>
+          <div className="runit-quick">
+            <button type="button" className="runit-quick-pill" onClick={cycleQuant} aria-label="Cycle quantisation">
+              {quant.name} ▾
+            </button>
+            <button type="button" className="runit-quick-pill" onClick={cycleCtx} aria-label="Cycle context length">
+              {ctxLabel} CTX ▾
+            </button>
+            <span className="runit-quick-note">SAME MATHS AS THE FULL CALCULATOR</span>
+          </div>
           <Link href="/can-i-run-it" className="preview-cta">
             Open the Calculator →
           </Link>
@@ -108,7 +131,7 @@ export function CanIRunItPreview() {
               <strong>{fmtGB(fit.weights)} GB</strong>
             </li>
             <li>
-              <span>KV cache @ 8K</span>
+              <span>KV cache @ {ctxLabel}</span>
               <strong>{fmtGB(fit.kv)} GB</strong>
             </li>
             <li>

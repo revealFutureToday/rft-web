@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { fitAll, formatCompact, type FitResult, type ModelId } from "@rft/trend-math";
+import { fitAll, formatCompact, MODEL_IDS, type FitResult, type ModelId } from "@rft/trend-math";
 import { getDataset } from "../lib/datasets";
 
 const PRESET_IDS = ["solar", "ai-compute", "us-ev"] as const;
@@ -27,6 +27,9 @@ const PAD = { l: 10, r: 10, t: 14, b: 10 };
 
 export function SandboxPreview() {
   const [presetId, setPresetId] = useState<string>("solar");
+  const [hidden, setHidden] = useState<ModelId[]>([]);
+  const [focusId, setFocusId] = useState<ModelId | null>(null);
+  const [hoverYear, setHoverYear] = useState<number | null>(null);
 
   const view = useMemo(() => {
     const ds = getDataset(presetId);
@@ -35,9 +38,15 @@ export function SandboxPreview() {
     const ok = (Object.values(fits) as { ok: boolean }[]).filter((f) => f.ok) as FitResult[];
     if (ok.length === 0) return null;
     const best = ok.reduce((a, b) => (b.r2 > a.r2 ? b : a));
+    const visible = ok.filter((f) => !hidden.includes(f.model));
+    const focusPool = visible.length > 0 ? visible : ok;
+    const focus =
+      (focusId && focusPool.find((f) => f.model === focusId)) ||
+      (focusPool.includes(best) ? best : focusPool.reduce((a, b) => (b.r2 > a.r2 ? b : a)));
     const firstX = ds.points[0].x;
     const lastX = ds.points[ds.points.length - 1].x;
     const horizonX = lastX + Math.max(5, Math.round((lastX - firstX) * 0.45));
+    const defaultYear = Math.min(lastX + 6, horizonX);
     const useLog = ds.points[ds.points.length - 1].y / Math.max(ds.points[0].y, 1e-9) > 50 || ds.points[0].y / Math.max(ds.points[ds.points.length - 1].y, 1e-9) > 50;
     const yOf = (y: number) => (useLog ? Math.log10(Math.max(y, 1e-9)) : y);
     let minY = Infinity;
@@ -46,12 +55,14 @@ export function SandboxPreview() {
       minY = Math.min(minY, yOf(p.y));
       maxY = Math.max(maxY, yOf(p.y));
     }
-    for (let i = 0; i <= 24; i++) {
-      const x = lastX + ((horizonX - lastX) * i) / 24;
-      const v = yOf(best.predict(x));
-      if (Number.isFinite(v)) {
-        minY = Math.min(minY, v);
-        maxY = Math.max(maxY, v);
+    for (const fit of focusPool) {
+      for (let i = 0; i <= 24; i++) {
+        const x = lastX + ((horizonX - lastX) * i) / 24;
+        const v = yOf(fit.predict(x));
+        if (Number.isFinite(v)) {
+          minY = Math.min(minY, v);
+          maxY = Math.max(maxY, v);
+        }
       }
     }
     const padY = (maxY - minY) * 0.08 || 1;
@@ -59,24 +70,54 @@ export function SandboxPreview() {
     maxY += padY;
     const sx = (x: number) => PAD.l + ((x - firstX) / (horizonX - firstX)) * (W - PAD.l - PAD.r);
     const sy = (y: number) => H - PAD.b - ((yOf(y) - minY) / (maxY - minY)) * (H - PAD.t - PAD.b);
-    let path = "";
-    for (let i = 0; i <= 48; i++) {
-      const x = firstX + ((horizonX - firstX) * i) / 48;
-      const v = best.predict(x);
-      if (!Number.isFinite(v)) continue;
-      path += `${i === 0 ? "M" : "L"}${sx(x).toFixed(1)},${sy(v).toFixed(1)} `;
-    }
-    const projected = best.predict(horizonX);
+    const pathFor = (fit: FitResult) => {
+      let path = "";
+      for (let i = 0; i <= 48; i++) {
+        const x = firstX + ((horizonX - firstX) * i) / 48;
+        const v = fit.predict(x);
+        if (!Number.isFinite(v)) continue;
+        path += `${path === "" ? "M" : "L"}${sx(x).toFixed(1)},${sy(v).toFixed(1)} `;
+      }
+      return path;
+    };
+    const paths = focusPool.map((fit) => ({ fit, d: pathFor(fit) }));
     const lastY = ds.points[ds.points.length - 1].y;
-    return { ds, best, path, sx, sy, lastX, horizonX, projected, lastY };
-  }, [presetId]);
+    return { ds, ok, best, visible, focus, paths, sx, sy, firstX, lastX, horizonX, defaultYear, lastY };
+  }, [presetId, hidden, focusId]);
 
   if (!view) return null;
-  const { ds, best } = view;
-  const multiple = view.lastY !== 0 ? view.projected / view.lastY : null;
+  const { ds, ok, focus } = view;
+  const readoutYear = hoverYear ?? view.defaultYear;
+  const readoutValue = focus.predict(readoutYear);
+  const multiple = view.lastY !== 0 ? readoutValue / view.lastY : null;
+
+  const toggleModel = (id: ModelId) => {
+    if (hidden.includes(id)) {
+      setHidden(hidden.filter((m) => m !== id));
+      setFocusId(id);
+    } else {
+      if (view.visible.length <= 1) {
+        setFocusId(id);
+        return;
+      }
+      setHidden([...hidden, id]);
+      if (focus.model === id) setFocusId(null);
+    }
+  };
+
+  const onPlotMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const vbX = ((e.clientX - rect.left) / rect.width) * W;
+    const frac = (vbX - PAD.l) / (W - PAD.l - PAD.r);
+    const year = Math.round(view.firstX + frac * (view.horizonX - view.firstX));
+    setHoverYear(Math.max(view.firstX, Math.min(view.horizonX, year)));
+  };
+
+  const hoverValue = hoverYear !== null ? focus.predict(hoverYear) : NaN;
 
   return (
-    <section className="preview-card" aria-label="Trend Extrapolation Sandbox preview">
+    <section className="preview-card" id="sandbox-preview" aria-label="Trend Extrapolation Sandbox preview">
       <div className="preview-grid">
         <div className="preview-left">
           <span className="preview-pill">INTERACTIVE ENGINE</span>
@@ -103,25 +144,46 @@ export function SandboxPreview() {
               );
             })}
           </div>
-          <p className="preview-legend">
-            <span style={{ color: MODEL_COLOR.linear }}>— LINEAR</span>{" "}
-            <span style={{ color: MODEL_COLOR.exponential }}>— EXPONENTIAL</span>{" "}
-            <span style={{ color: MODEL_COLOR.logistic }}>— S-CURVE</span>{" "}
-            <span style={{ color: MODEL_COLOR.power }}>— POWER-LAW</span>
-          </p>
+          <div className="preview-legend preview-legend-toggles" role="group" aria-label="Toggle fitted models">
+            {MODEL_IDS.map((id) => {
+              const fit = ok.find((f) => f.model === id);
+              const isHidden = hidden.includes(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`model-toggle${isHidden ? " is-off" : ""}${focus.model === id && !isHidden ? " is-focus" : ""}`}
+                  style={{ color: MODEL_COLOR[id] }}
+                  aria-pressed={!isHidden}
+                  disabled={!fit}
+                  title={fit ? `Toggle the ${MODEL_LABEL[id].toLowerCase()} curve` : "Not fittable for this dataset"}
+                  onClick={() => toggleModel(id)}
+                >
+                  — {MODEL_LABEL[id]}
+                </button>
+              );
+            })}
+          </div>
           <Link href="/sandbox" className="preview-cta">
             Launch Full Sandbox →
           </Link>
         </div>
         <div className="preview-plot">
           <div className="preview-readout">
-            {view.horizonX} {MODEL_LABEL[best.model]}: {formatCompact(view.projected)} {ds.unit}
+            {readoutYear} {MODEL_LABEL[focus.model]}: {formatCompact(readoutValue)} {ds.unit}
             {multiple !== null && Number.isFinite(multiple) && multiple > 0
               ? ` · ${multiple.toFixed(1)}× vs ${view.lastX}`
               : ""}
-            {` · R² ${best.r2.toFixed(3)}`}
+            {` · R² ${focus.r2.toFixed(3)}`}
           </div>
-          <svg viewBox={`0 0 ${W} ${H}`} className="preview-svg" role="img" aria-label={`${ds.name} fitted trend preview`}>
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            className="preview-svg"
+            role="img"
+            aria-label={`${ds.name} fitted trend preview`}
+            onMouseMove={onPlotMove}
+            onMouseLeave={() => setHoverYear(null)}
+          >
             {[0.25, 0.5, 0.75].map((f) => (
               <line key={f} x1={PAD.l} x2={W - PAD.r} y1={H * f} y2={H * f} stroke="#161E31" strokeWidth="1" />
             ))}
@@ -134,13 +196,45 @@ export function SandboxPreview() {
               strokeWidth="1"
               strokeDasharray="4 4"
             />
-            <path d={view.path} fill="none" stroke={MODEL_COLOR[best.model]} strokeWidth="2" className="preview-curve" />
+            {view.paths.map(({ fit, d }) =>
+              fit.model === focus.model ? null : (
+                <path
+                  key={fit.model}
+                  d={d}
+                  fill="none"
+                  stroke={MODEL_COLOR[fit.model]}
+                  strokeWidth="1.5"
+                  opacity="0.45"
+                />
+              ),
+            )}
+            <path
+              d={view.paths.find((p) => p.fit.model === focus.model)?.d ?? ""}
+              fill="none"
+              stroke={MODEL_COLOR[focus.model]}
+              strokeWidth="2"
+              className="preview-curve"
+            />
             {ds.points.map((p) => (
               <circle key={p.x} cx={view.sx(p.x)} cy={view.sy(p.y)} r="3" fill="#F1F5F9" />
             ))}
+            {hoverYear !== null && Number.isFinite(hoverValue) && (
+              <g className="preview-crosshair">
+                <line
+                  x1={view.sx(hoverYear)}
+                  x2={view.sx(hoverYear)}
+                  y1={PAD.t}
+                  y2={H - PAD.b}
+                  stroke="#00E5FF"
+                  strokeWidth="1"
+                  opacity="0.65"
+                />
+                <circle cx={view.sx(hoverYear)} cy={view.sy(hoverValue)} r="4" fill="#00E5FF" />
+              </g>
+            )}
           </svg>
           <p className="preview-source">
-            {ds.name} · source: {ds.source} · best fit shown, all four models in the full Sandbox
+            {ds.name} · source: {ds.source} · toggle a model to compare fits, hover the plot to scrub years
           </p>
         </div>
       </div>

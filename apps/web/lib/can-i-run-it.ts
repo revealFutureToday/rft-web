@@ -73,15 +73,15 @@ export const GPUS: Gpu[] = [
   { id: "rx-7900-xt", name: "RX 7900 XT", vendor: "AMD", memoryGB: 20, bandwidthGBs: 800 },
   { id: "rx-7800-xt", name: "RX 7800 XT", vendor: "AMD", memoryGB: 16, bandwidthGBs: 624 },
   // Apple silicon — unified memory (bandwidth per Apple chip specs)
-  { id: "m1-16", name: "Apple M1 · 16GB", vendor: "Apple", memoryGB: 16, bandwidthGBs: 68, unified: true },
-  { id: "m2-16", name: "Apple M2 · 16GB", vendor: "Apple", memoryGB: 16, bandwidthGBs: 100, unified: true },
-  { id: "m2-24", name: "Apple M2 · 24GB", vendor: "Apple", memoryGB: 24, bandwidthGBs: 100, unified: true },
-  { id: "m3-24", name: "Apple M3 · 24GB", vendor: "Apple", memoryGB: 24, bandwidthGBs: 100, unified: true },
-  { id: "m3-pro-36", name: "Apple M3 Pro · 36GB", vendor: "Apple", memoryGB: 36, bandwidthGBs: 150, unified: true },
-  { id: "m3-max-96", name: "Apple M3 Max · 96GB", vendor: "Apple", memoryGB: 96, bandwidthGBs: 400, unified: true },
-  { id: "m4-32", name: "Apple M4 · 32GB", vendor: "Apple", memoryGB: 32, bandwidthGBs: 120, unified: true },
-  { id: "m4-pro-64", name: "Apple M4 Pro · 64GB", vendor: "Apple", memoryGB: 64, bandwidthGBs: 273, unified: true },
-  { id: "m4-max-128", name: "Apple M4 Max · 128GB", vendor: "Apple", memoryGB: 128, bandwidthGBs: 546, unified: true },
+  { id: "m1-16", name: "Apple M1", vendor: "Apple", memoryGB: 16, bandwidthGBs: 68, unified: true },
+  { id: "m2-16", name: "Apple M2", vendor: "Apple", memoryGB: 16, bandwidthGBs: 100, unified: true },
+  { id: "m2-24", name: "Apple M2", vendor: "Apple", memoryGB: 24, bandwidthGBs: 100, unified: true },
+  { id: "m3-24", name: "Apple M3", vendor: "Apple", memoryGB: 24, bandwidthGBs: 100, unified: true },
+  { id: "m3-pro-36", name: "Apple M3 Pro", vendor: "Apple", memoryGB: 36, bandwidthGBs: 150, unified: true },
+  { id: "m3-max-96", name: "Apple M3 Max", vendor: "Apple", memoryGB: 96, bandwidthGBs: 400, unified: true },
+  { id: "m4-32", name: "Apple M4", vendor: "Apple", memoryGB: 32, bandwidthGBs: 120, unified: true },
+  { id: "m4-pro-64", name: "Apple M4 Pro", vendor: "Apple", memoryGB: 64, bandwidthGBs: 273, unified: true },
+  { id: "m4-max-128", name: "Apple M4 Max", vendor: "Apple", memoryGB: 128, bandwidthGBs: 546, unified: true },
 ];
 
 export const MODELS: AiModel[] = [
