@@ -254,7 +254,7 @@ a.pulse-strip:hover .pulse-headline {
   border-radius: 999px;
 }
 
-/* ---------- Landing main + telemetry row (§3) ---------- */
+/* ---------- Landing main (§3) ---------- */
 .landing-main {
   max-width: 1600px;
   width: 100%;
@@ -266,13 +266,6 @@ a.pulse-strip:hover .pulse-headline {
   flex: 1;
 }
 .landing-main > * {
-  min-width: 0;
-}
-.tele-row {
-  display: grid;
-  grid-template-columns: 7fr 5fr;
-  gap: 20px;
-  align-items: start;
   min-width: 0;
 }
 .tele-card {
@@ -1047,9 +1040,6 @@ a.pulse-strip:hover .pulse-headline {
     grid-template-columns: 1fr;
     align-items: start;
   }
-  .tele-row {
-    grid-template-columns: 1fr;
-  }
   .preview-grid {
     grid-template-columns: 1fr;
   }
@@ -1486,15 +1476,10 @@ a.pulse-strip:hover .pulse-headline {
     color: var(--curve-logistic);
   }
 
-  /* Band 2 — telemetry split */
+  /* Landing stack spacing */
   .landing-main {
     gap: 16px;
     padding-bottom: 44px;
-  }
-  .tele-row {
-    grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr);
-    gap: 16px;
-    align-items: stretch;
   }
   .tele-card-news .news-row {
     padding: 9px 20px;
@@ -1595,6 +1580,48 @@ a.pulse-strip:hover .pulse-headline {
   }
   .workbench .preview-title {
     font-size: 21px;
+  }
+}
+
+/* ---------- Reorder: population finale (≥1024px) ---------- */
+/* The population card now closes the landing page at full width, as the
+   final main card: header across the top, counter + rate line + session
+   strip down the left column, the stats matrix filling the right column.
+   Same elements as the old split card — finale spacing only. */
+@media (min-width: 1024px) {
+  #population-card {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "head head"
+      "big matrix"
+      "sub matrix"
+      "session matrix";
+    column-gap: 40px;
+    align-items: start;
+    padding: 28px;
+  }
+  #population-card .tele-card-head {
+    grid-area: head;
+  }
+  #population-card .pop-big {
+    grid-area: big;
+    font-size: clamp(40px, 3.8vw, 58px);
+  }
+  #population-card .pop-sub {
+    grid-area: sub;
+    margin-bottom: 0;
+  }
+  #population-card .pop-matrix-wrap {
+    grid-area: matrix;
+    align-self: stretch;
+  }
+  #population-card .pop-session {
+    grid-area: session;
+    align-self: end;
+    margin: 0;
+    padding-top: 16px;
   }
 }
 

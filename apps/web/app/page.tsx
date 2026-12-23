@@ -112,17 +112,16 @@ export default async function LandingPage() {
       </header>
 
       <main className="landing-main">
-        <div className="tele-row">
-          <section className="tele-card tele-card-news" id="ai-news-card" aria-label="Live AI News">
-            <NewsFeed items={items} limit={7} card fetchedAt={fetchedAt} />
-          </section>
-          <PopulationCard />
-        </div>
-
         <div className="workbench">
           <SandboxPreview />
           <CanIRunItPreview />
         </div>
+
+        <section className="tele-card tele-card-news" id="ai-news-card" aria-label="Live AI News">
+          <NewsFeed items={items} limit={7} card fetchedAt={fetchedAt} />
+        </section>
+
+        <PopulationCard />
       </main>
 
       <SiteFooter />
