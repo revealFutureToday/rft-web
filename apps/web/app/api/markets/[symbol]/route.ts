@@ -10,6 +10,11 @@ import { NextResponse } from "next/server";
  * free no-key source that actually returns data. Labelled as such in the UI.
  * The browser only ever polls this route; upstream is cached server-side
  * (~55s crypto, ~1h gold).
+ * History starts (verified against the Coinbase API 2026-12-23): BTC-USD
+ * first daily candle 2015-07-20 (zero gaps since), ETH-USD 2016-05-18
+ * (source itself is missing 2016-05-21/22), PAXG-USD 2025-05-08 — the
+ * fromMs values below sit just before each pair's first candle; the API
+ * simply returns nothing earlier.
  */
 
 export const dynamic = "force-dynamic";
@@ -28,8 +33,8 @@ interface Config {
 }
 
 const CONFIG: Record<string, Config> = {
-  "btc-usd": { product: "BTC-USD", krakenPair: "XBTUSD", kind: "live", source: "Coinbase Exchange", fromMs: Date.UTC(2020, 0, 1) },
-  "eth-usd": { product: "ETH-USD", krakenPair: "ETHUSD", kind: "live", source: "Coinbase Exchange", fromMs: Date.UTC(2020, 0, 1) },
+  "btc-usd": { product: "BTC-USD", krakenPair: "XBTUSD", kind: "live", source: "Coinbase Exchange", fromMs: Date.UTC(2015, 0, 1) },
+  "eth-usd": { product: "ETH-USD", krakenPair: "ETHUSD", kind: "live", source: "Coinbase Exchange", fromMs: Date.UTC(2016, 0, 1) },
   "xau-usd": {
     product: "PAXG-USD",
     krakenPair: "PAXGUSD",
@@ -60,7 +65,7 @@ function dateLabel(ms: number): string {
 async function coinbaseDaily(product: string, fromMs: number): Promise<Candle[]> {
   const byTime = new Map<number, number>();
   let end = Date.now();
-  for (let page = 0; page < 16 && end > fromMs; page++) {
+  for (let page = 0; page < 24 && end > fromMs; page++) {
     const start = Math.max(fromMs, end - 300 * DAY);
     const url =
       `https://api.exchange.coinbase.com/products/${product}/candles?granularity=86400` +
@@ -99,7 +104,7 @@ async function coinbaseTail(product: string, dayStartMs: number): Promise<Candle
 async function krakenDaily(pair: string, fromMs: number): Promise<Candle[]> {
   const byTime = new Map<number, number>();
   let since = Math.floor(fromMs / 1000);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 9; i++) {
     const res = await fetch(`https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=1440&since=${since}`, {
       headers: UA,
       cache: "no-store",
