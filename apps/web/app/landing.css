@@ -2274,6 +2274,8 @@ a.ts-link:hover .ts-headline {
    Class names avoid ad-network patterns (.ad-slot etc.); the visible
    SPONSORED badge keeps the placement honest. */
 .partner-dispatch {
+  display: block;
+  text-decoration: none;
   background: linear-gradient(90deg, #1a130d 0%, #120e0b 60%, #100d0b 100%);
   border: 1px solid #3d2b1a;
   border-left: 3px solid #f59e0b;
@@ -2340,6 +2342,13 @@ a.ts-link:hover .ts-headline {
 }
 .partner-cta:hover {
   background: #d97706;
+}
+a.partner-dispatch:hover .partner-cta {
+  background: #d97706;
+}
+a.partner-dispatch:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
 }
 
 /* Rail strip — homepage, between the Pulse switcher and the workbench row.
@@ -2493,6 +2502,9 @@ a.ts-link:hover .ts-headline {
     font-size: 12.5px;
   }
   .partner-strip-cta:hover {
+    background: none;
+  }
+  a.partner-dispatch:hover .partner-strip-cta {
     background: none;
   }
   .partner-cta-full {

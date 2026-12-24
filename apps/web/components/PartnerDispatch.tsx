@@ -13,13 +13,22 @@ import { track } from "../lib/track";
  *    /freefall). Slides in once via IntersectionObserver; the entrance is
  *    disabled under prefers-reduced-motion (CSS).
  * Both render nothing while the slot is disabled in the config.
+ * The WHOLE card is a single anchor to the sponsor destination (the inner
+ * CTA is a styled span, never a nested link); the sponsor-cta-click event
+ * fires from the card anchor so any click on the surface counts once.
  */
 
 export function SponsorStrip() {
   if (!AD_SLOT.enabled) return null;
   const s = AD_SLOT.strip;
   return (
-    <aside className="partner-dispatch partner-strip" aria-label="Sponsored">
+    <a
+      className="partner-dispatch partner-strip"
+      href={AD_SLOT.href}
+      target="_blank"
+      rel="noopener sponsored"
+      onClick={() => track("sponsor-cta-click", { placement: "strip" })}
+    >
       <span className="partner-logo partner-logo-strip" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={AD_SLOT.logoSrc} alt="" width={24} height={24} />
@@ -28,24 +37,18 @@ export function SponsorStrip() {
       <span className="partner-strip-title">{s.title}</span>
       <span className="partner-strip-line">{s.line}</span>
       <span className="partner-strip-mobileline">{s.mobileLine}</span>
-      <a
-        className="partner-cta partner-strip-cta"
-        href={AD_SLOT.href}
-        target="_blank"
-        rel="noopener sponsored"
-        onClick={() => track("sponsor-cta-click", { placement: "strip" })}
-      >
+      <span className="partner-cta partner-strip-cta">
         <span className="partner-cta-full">{s.ctaText}</span>
         <span className="partner-cta-short">{s.mobileCtaText}</span>
-      </a>
-    </aside>
+      </span>
+    </a>
   );
 }
 
 export type SponsorPlacement = "feed-home" | "feed-news" | "freefall";
 
 export function SponsorFeedCard({ placement = "feed-news" }: { placement?: SponsorPlacement }) {
-  const ref = useRef<HTMLElement | null>(null);
+  const ref = useRef<HTMLAnchorElement | null>(null);
   const [entered, setEntered] = useState(false);
 
   useEffect(() => {
@@ -75,10 +78,13 @@ export function SponsorFeedCard({ placement = "feed-news" }: { placement?: Spons
   if (!AD_SLOT.enabled) return null;
   const f = AD_SLOT.feed;
   return (
-    <aside
+    <a
       ref={ref}
       className={`partner-dispatch partner-feed${entered ? " is-in" : ""}`}
-      aria-label="Sponsored"
+      href={AD_SLOT.href}
+      target="_blank"
+      rel="noopener sponsored"
+      onClick={() => track("sponsor-cta-click", { placement })}
     >
       <span className="partner-logo partner-logo-feed" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -89,18 +95,10 @@ export function SponsorFeedCard({ placement = "feed-news" }: { placement?: Spons
         <p className="partner-feed-headline">{f.headline}</p>
         <p className="partner-feed-line">{f.line}</p>
         <div className="partner-feed-actions">
-          <a
-            className="partner-cta"
-            href={AD_SLOT.href}
-            target="_blank"
-            rel="noopener sponsored"
-            onClick={() => track("sponsor-cta-click", { placement })}
-          >
-            {f.ctaText}
-          </a>
+          <span className="partner-cta">{f.ctaText}</span>
           <span className="partner-domain">{AD_SLOT.domain} ↗</span>
         </div>
       </div>
-    </aside>
+    </a>
   );
 }
