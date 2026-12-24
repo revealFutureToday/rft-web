@@ -1084,60 +1084,154 @@ a.pulse-strip:hover .pulse-headline {
   white-space: nowrap;
 }
 
-/* ---------- Site footer (§5) ---------- */
-.sitefooter {
+/* ---------- Telemetry Colophon footer (2026-12-24, Gemini spec #1) ----------
+   Two bands on --bg-surface, hairline dividers only. No glow, no status
+   dot, no card boxes — accent colour lives solely in the logo mark. */
+.colophon {
   border-top: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
+  background: var(--bg-surface);
   margin-top: auto;
 }
-.sitefooter-inner {
-  max-width: 1600px;
+.colophon-inner {
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  padding: 0 24px;
 }
-.sitefooter-name {
-  font-family: var(--ff-display);
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--text-secondary);
+.colophon-band1 {
+  display: grid;
+  grid-template-columns: minmax(280px, 2fr) minmax(140px, 1fr) minmax(140px, 1fr);
+  gap: 32px;
+  padding: 36px 0 28px;
 }
-.sitefooter-tag {
-  font-size: 13px;
-  color: var(--text-muted);
-}
-.sitefooter-links {
-  display: flex;
-  gap: 20px;
-}
-.sitefooter-links a {
-  font-size: 13px;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: color 150ms ease;
-}
-.sitefooter-links a:hover {
-  color: var(--text-primary);
-}
-.sitefooter-yt {
+.colophon-lockup {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
+  gap: 8px;
   text-decoration: none;
-  transition: color 150ms ease;
 }
-.sitefooter-yt:hover {
+.colophon-wordmark {
+  font-family: var(--ff-display);
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
-.sitefooter-yt:hover svg {
-  color: var(--curve-exponential);
+.colophon-tagline {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.colophon-microline {
+  margin: 12px 0 0;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.colophon-colhead {
+  margin: 0 0 12px;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.colophon-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.colophon-links a {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+.colophon-links a:hover {
+  color: var(--text-primary);
+}
+.colophon-links a.is-active {
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-active);
+  padding-bottom: 1px;
+}
+.colophon-band2 {
+  border-top: 1px solid var(--border-subtle);
+  padding: 16px 0 20px;
+}
+.colophon-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.colophon-copy {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.colophon-yt {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+.colophon-arrow {
+  color: var(--text-muted);
+  transition: color 120ms ease;
+}
+.colophon-yt:hover {
+  color: var(--text-primary);
+}
+.colophon-yt:hover .colophon-arrow {
+  color: var(--text-primary);
+}
+.colophon a:focus-visible {
+  outline: 1px solid var(--border-active);
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  .colophon-inner {
+    padding: 0 16px;
+  }
+  .colophon-band1 {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+    row-gap: 24px;
+    padding: 28px 0 24px;
+  }
+  .colophon-brand {
+    grid-column: 1 / -1;
+  }
+  .colophon-links a {
+    padding: 4px 0;
+  }
+  .colophon-band2 {
+    padding: 16px 0 24px;
+  }
+  .colophon-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
 }
 
 /* Guide pages (/population, /news, /freefall) stack children in a flex
@@ -1357,11 +1451,6 @@ a.pulse-strip:hover .pulse-headline {
   }
   .newscard-footbar:active {
     background: var(--bg-elevated);
-  }
-  .sitefooter-inner {
-    padding: 20px 16px;
-    flex-direction: column;
-    align-items: flex-start;
   }
 }
 
@@ -1639,8 +1728,7 @@ a.ts-link:hover .ts-headline {
 @media (min-width: 1024px) {
   .globalnav-inner,
   .hero,
-  .landing-main,
-  .sitefooter-inner {
+  .landing-main {
     max-width: 1440px;
   }
   /* Band 1 — masthead + pulse switcher */

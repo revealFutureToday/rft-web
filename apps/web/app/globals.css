@@ -645,34 +645,6 @@
   border-color: rgba(var(--semantic-success-rgb), 0.5);
 }
 
-/* ---------- Footer ---------- */
-.app-footer {
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-.footer-yt {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition:
-    color 150ms ease,
-    text-shadow 150ms ease;
-}
-.footer-yt:hover,
-.footer-yt:focus-visible {
-  color: #00e5ff;
-  text-shadow: 0 0 8px rgba(0, 229, 255, 0.45);
-}
-
 /* ---------- About modal ---------- */
 .about-intro {
   margin: 0 0 14px;
@@ -905,14 +877,6 @@
   .exp-btn {
     height: 40px;
     padding: 0 6px;
-  }
-  .app-footer {
-    height: auto;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    padding: 12px 14px;
-    text-align: center;
   }
 }
 
