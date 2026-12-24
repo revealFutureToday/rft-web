@@ -16,7 +16,7 @@ export interface AdSlotConfig {
   logoSrc: string;
   logoAlt: string;
   href: string;
-  /** Destination shown in mono next to the in-feed CTA, e.g. "resobyte.com". */
+  /** Destination shown in mono next to the in-feed CTA, e.g. "apps.apple.com". */
   domain: string;
   strip: {
     title: string;
@@ -40,18 +40,18 @@ export const AD_SLOT: AdSlotConfig = {
   // self-hosted under apps/web/public/sponsors/.
   logoSrc: "/sponsors/just-go-study-logo.svg",
   logoAlt: "Just Go Study",
-  href: "https://resobyte.com/just-go-study/",
-  domain: "resobyte.com",
+  href: "https://apps.apple.com/us/app/just-go-study-exam-alarm/id6835598800?pt=129807003&ct=rft&mt=8",
+  domain: "apps.apple.com",
   strip: {
     title: "Just Go Study",
     line: "The alarm that won't stop until you start.",
     mobileLine: "The alarm that won't stop until you start.",
-    ctaText: "Join Early Access",
-    mobileCtaText: "Early Access ↗",
+    ctaText: "Download the app",
+    mobileCtaText: "Download ↗",
   },
   feed: {
-    headline: "Pre-launch: an alarm that only stops when you start your study block.",
+    headline: "Now on the App Store: an alarm that only stops when you start your study block.",
     line: "Prove you started with a photo or code scan — checked on-device, photos never leave your phone.",
-    ctaText: "Join the early-bird list",
+    ctaText: "Download the app",
   },
 };
